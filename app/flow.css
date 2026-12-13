@@ -45,3 +45,4 @@ ul{list-style:none;display:grid;gap:10px}
 .meter{height:8px;border-radius:9px;background:color-mix(in oklab,var(--ink) 18%,transparent);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--c1);width:0;transition:width .3s}
 .motif{position:fixed;inset:auto -30vmax -30vmax auto;width:70vmax;height:70vmax;border-radius:50%;opacity:.16;pointer-events:none;background:repeating-radial-gradient(circle,var(--c1) 0 26px,transparent 26px 52px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.how .del{min-height:0;padding:0;margin:0;line-height:inherit;font-size:inherit;vertical-align:baseline}
