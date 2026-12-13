@@ -1,4 +1,50 @@
 {
-  "regions": ["bom1"],
-  "redirects": [{ "source": "/", "has": [{ "type": "host", "value": "padam-recap.vercel.app" }], "destination": "/app/", "permanent": false }]
+  "regions": [
+    "bom1"
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "padam-recap.vercel.app"
+        }
+      ],
+      "destination": "/app/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/app(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-bMcx3gl2Lj8eNXlLSs+RpvDPlUarGl7/fG7pxlh4+Rw=' 'sha256-A+KG7zpAPoQD+X4EffZO0PO2Vro4d48YCF1DZtONwQY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org https://static.tvmaze.com; connect-src 'self' https://api.tvmaze.com https://image.tmdb.org https://static.tvmaze.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ]
 }

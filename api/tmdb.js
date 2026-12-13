@@ -1,6 +1,8 @@
 // Looks films up on TMDB with the site owner's key, so visitors do not need one.
 // Set TMDB_KEY in Vercel (Project > Settings > Environment Variables), then redeploy.
 module.exports = async (req, res) => {
+  // only this site's own pages may spend the key
+  if (!ours(req.headers)) return res.status(403).json({ error: 'not allowed' });
   const key = process.env.TMDB_KEY;
   if (!key) return res.status(501).json({ ready: false });
   const { path, query, year, ids } = req.query;
@@ -75,4 +77,10 @@ async function lookup(key, query, year, res) {
   } catch (e) {
     res.status(typeof e === 'number' ? e : 502).json({ error: 'TMDB did not answer' });
   }
+}
+
+// browsers say where a request comes from; older ones only send the page address
+function ours(h) {
+  if (h['sec-fetch-site']) return h['sec-fetch-site'] === 'same-origin';
+  try { return new URL(h.referer).host === h.host; } catch { return false; }
 }
