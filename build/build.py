@@ -59,7 +59,7 @@ def chart(rows):
 def card(k,cap): return f'<figure>{P(k)}<figcaption>{cap}</figcaption></figure>'
 def sec(id,bg,body,cls=''): return f'<section id="{id}" class="{bg} {cls}"><div class="in">{body}</div></section>\n'
 S=''
-wall=''.join(f'<div class="row r{i}"><div>'+''.join(P(k) for k in ks*2)+'</div></div>' for i,ks in enumerate([['scene','eternal','master','bnd','dude','sirai','jailer2','obsession'],['endgame','tenthings','mankatha','slumdog','dc','thaai','marty','loseaguy']]))
+wall='<div class="ring">'+''.join(f'<span style="--n:{i}">{P(k)}</span>' for i,k in enumerate(['scene','eternal','master','bnd','dude','sirai','jailer2','obsession','endgame','tenthings','mankatha','slumdog']))+'</div>'
 S+=sec('start','red',f'<h1>Nishanth,<br>this was<br>your 2026</h1><p class="lead">A year in films and series, told back to you.</p><div class="wall" aria-hidden="true">{wall}</div><button type="button" class="btn" data-go="1">Open your wrap</button>','hero')
 S+=sec('count','cream','<p class="lead">You pressed play, or took your seat,</p><p class="huge">36</p><h2>times</h2><p class="lead">32 different films, 4 trips back to one you already loved, and 3 full series. All while doing semester 3 of AI and Data Science.</p>')
 M=[11,3,6,2,1,0,4,2,1,4,1,1]; N='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
@@ -202,21 +202,52 @@ section.blue{--a:#ff5a36;--b:#b3001b}section.ink{--a:#e30613;--b:#5c0010}section
 .note:empty{display:none}
 .capture .hud,.capture .share,.capture .note,.capture .btn,.capture .tip{display:none}
 .capture .on *{animation:none!important}
-.capture .wall *{animation:none!important}'''%font
+.capture .wall *{animation:none!important}
+#stage{perspective:1400px}
+section{backface-visibility:hidden}
+section.leaving{visibility:visible}
+.wall{transform:none;display:block;width:400px;height:200px;overflow:visible;margin:4px 0;perspective:900px}
+.ring{position:absolute;left:50%%;top:50%%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(-200px) rotateX(-7deg)}
+.ring span{position:absolute;width:96px;height:144px;left:-48px;top:-72px;transform:rotateY(calc(var(--n)*30deg)) translateZ(200px);backface-visibility:hidden}
+.ring .p{width:100%%;height:100%%;object-fit:contain}
+.on .ring{animation:spin 28s linear infinite;will-change:transform}
+@keyframes spin{from{transform:translateZ(-200px) rotateX(-7deg) rotateY(0)}to{transform:translateZ(-200px) rotateX(-7deg) rotateY(-360deg)}}
+.art{perspective:700px}
+.art b:nth-child(odd){transform:rotate(var(--r)) rotateX(38deg)}
+.art b:nth-child(even){transform:rotate(var(--r)) rotateX(-22deg)}
+.on .art b{will-change:transform,translate;animation:roll 1.1s cubic-bezier(.16,1,.3,1) var(--d) both,drift 7s ease-in-out var(--d) infinite alternate}
+@keyframes roll{from{opacity:0;transform:rotate(var(--r)) translateX(var(--x)) rotateX(75deg)}}
+@keyframes drift{from{translate:-14px 0}to{translate:14px 6px}}
+.on h1,.on h2,.on .lead,.on .persona{animation:rise .8s cubic-bezier(.16,1,.3,1) .15s both}
+.on .lead{animation-delay:.28s}.on h2~.lead{animation-delay:.3s}
+@keyframes rise{from{opacity:0;translate:0 26px}}
+.on .grid .p,.on .top .p,.on .again .p,.on .series img{animation:flip .9s cubic-bezier(.16,1,.3,1) calc(.3s + var(--i,0)*55ms) both}
+@keyframes flip{from{opacity:0;transform:perspective(700px) rotateY(-75deg) translateZ(-90px)}}
+.grid .p,.top .p,.again .p,.series img{box-shadow:0 14px 24px -8px #000,0 0 0 1px #ffffff1f}
+.huge{text-shadow:1px 1px #d4002a,2px 2px #c40027,3px 3px #b40024,4px 4px #a40021,5px 5px #94001e,6px 6px #84001b,7px 7px #740018,8px 8px #640015,9px 9px #540012,10px 10px #44000f,16px 20px 30px #000}
+.sum{box-shadow:0 30px 50px -20px #e30613aa}
+.in{transform:translate(-50%%,-50%%) perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--k,1));transition:transform .35s ease-out}
+.capture .ring,.capture .art b,.capture h1,.capture h2,.capture .lead,.capture .persona,.capture .grid .p,.capture .top .p,.capture .again .p,.capture .series img{animation:none!important}
+.capture .in{transition:none}'''%font
 ART=lambda: '<div class="art" aria-hidden="true">'+''.join(f'<b style="--t:{t};--r:{r}deg;--x:{x};--d:{d}s"></b>' for t,r,x,d in [('-2%',-24,'-60%',0),('6%',-14,'60%',.08),('90%',-14,'-60%',.08),('97%',-24,'60%',0)])+'</div>'
 S=S.replace('<div class="in">',ART()+'<div class="in">')
 for i in ['heroes','heroines','heroines2','directors','studios','studios2','again','five','series','end','day','heart','months','genres','theatre']:
     S=S.replace(f'<section id="{i}" class="',f'<section id="{i}" class="dense ')
 JS='''const stage=document.getElementById('stage'),S=[...stage.querySelectorAll('section')],hud=stage.querySelector('.hud'),
-segs=hud.querySelector('.segs'),pb=document.getElementById('pause'),cr=document.getElementById('credits'),
+segs=hud.querySelector('.segs'),cr=document.getElementById('credits'),
 still=matchMedia('(prefers-reduced-motion:reduce)').matches,big=document.querySelector('.huge');
 let cur=0,el=0,paused=still,held=false,last=null,down=null;
 S.forEach(()=>segs.appendChild(document.createElement('i')));
 function fit(){const h=stage.clientHeight-132,w=stage.clientWidth;S.forEach(s=>{const c=s.querySelector('.in');
 c.style.setProperty('--k',Math.min(w/400,h/c.offsetHeight,1.35));c.style.marginTop='0px'})}
-function label(){pb.textContent=paused?'Play':'Pause'}
-function go(n){cur=Math.max(0,Math.min(S.length-1,n));el=0;
-S.forEach((s,i)=>s.classList.toggle('on',i===cur));
+let turns=[];
+function cube(a,b,dir){const w=stage.clientWidth/2,at=d=>({transform:`translateZ(${-w}px) rotateY(${d}deg) translateZ(${w}px)`}),
+o={duration:750,easing:'cubic-bezier(.65,0,.2,1)'};
+turns=[a.animate([at(0),at(-90*dir)],{...o,fill:'forwards'}),b.animate([at(90*dir),at(0)],o)];
+turns[1].onfinish=()=>{a.classList.remove('leaving');turns.forEach(t=>t.cancel())}}
+function go(n){const prev=cur;cur=Math.max(0,Math.min(S.length-1,n));el=0;paused=still;
+turns.forEach(t=>t.cancel());S.forEach((s,i)=>{s.classList.toggle('on',i===cur);s.classList.remove('leaving')});
+if(prev!==cur&&!still&&!stage.classList.contains('capture')){S[prev].classList.add('leaving');cube(S[prev],S[cur],cur>prev?1:-1)}
 [...segs.children].forEach((x,i)=>x.style.setProperty('--f',i<cur?1:0));
 load(cur);note.textContent='';
 if(S[cur].id==='count'&&!still){const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);big.textContent=Math.round(36*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(step)};requestAnimationFrame(step)}}
@@ -232,26 +263,28 @@ addEventListener('pointercancel',()=>{down=null;held=false});
 stage.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
 stage.querySelector('[data-credits]').onclick=()=>{cr.hidden=false;document.getElementById('close').focus()};
 document.getElementById('close').onclick=()=>cr.hidden=true;
-pb.onclick=()=>{paused=!paused;label()};
 const tip=document.querySelector('.tip'),mb=[...document.querySelectorAll('.months button')];
-mb.forEach(b=>b.onclick=()=>{mb.forEach(x=>x.classList.toggle('on',x===b));tip.textContent=b.dataset.t;paused=true;label()});
+mb.forEach(b=>b.onclick=()=>{mb.forEach(x=>x.classList.toggle('on',x===b));tip.textContent=b.dataset.t;paused=true});
 addEventListener('keydown',e=>{if(!cr.hidden){if(e.key==='Escape')cr.hidden=true;return}
 if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
-else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();paused=!paused;label()}});
+else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();paused=!paused}});
 const note=document.querySelector('.note'),files={};
 const name=i=>String(i+1).padStart(2,'0')+'.jpg';
 function load(i){if(i in files||location.protocol==='file:')return;files[i]=null;
 fetch('share/'+name(i)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>files[i]=new File([b],'nishanth-2026-'+name(i),{type:'image/jpeg'})).catch(()=>delete files[i])}
 function save(i){const a=document.createElement('a');a.href='share/'+name(i);a.download='nishanth-2026-'+name(i);a.click();
 note.textContent='Picture saved. Open Instagram, start a story and pick it from your gallery.'}
-document.querySelector('.share').onclick=()=>{const i=cur,f=files[i];paused=true;label();
+document.querySelector('.share').onclick=()=>{const i=cur,f=files[i];paused=true;
 if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')save(i)});
 else save(i)};
+S.forEach(s=>s.querySelectorAll('.grid .p,.top .p,.again .p,.series img').forEach((p,i)=>p.style.setProperty('--i',i)));
+if(!still&&matchMedia('(hover:hover)').matches)stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),c=S[cur].querySelector('.in');
+c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*8+'deg');c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*6+'deg')});
 addEventListener('resize',fit);
-document.fonts.ready.then(()=>{fit();go(0);label();requestAnimationFrame(tick)});
+document.fonts.ready.then(()=>{fit();go(0);requestAnimationFrame(tick)});
 Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(fit);'''
 html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nishanth's 2026 Wrapped</title>
-<style>{CSS}</style></head><body><main id="stage"><div class="hud"><div class="segs" aria-hidden="true"></div><div class="ctl"><button type="button" id="pause">Pause</button></div></div><div class="badge" aria-hidden="true">N26</div><button type="button" class="share">Share this story</button><p class="note" role="status"></p>
+<style>{CSS}</style></head><body><main id="stage"><div class="hud"><div class="segs" aria-hidden="true"></div></div><button type="button" class="share">Share this story</button><p class="note" role="status"></p>
 {S}<div id="credits" class="cream" hidden><header><h2>The full credits</h2><button type="button" class="btn" id="close">Close</button></header>{CREDITS}</div></main><script>{JS}</script></body></html>'''
 open(ROOT/'index.html','w',encoding='utf-8').write(html)
