@@ -17,7 +17,7 @@
 
 <section data-step="1" hidden>
   <h2>Add your Letterboxd diary</h2>
-  <ol class="how"><li>Open <a href="https://letterboxd.com/data/export/" target="_blank" rel="noopener">letterboxd.com/data/export</a> in your browser and sign in. On a phone, turn on “Desktop site” if it does not appear.</li><li>Download the ZIP file.</li><li>Choose it below, without unzipping it.</li></ol>
+  <ol class="how"><li>Open <a id="export" href="https://letterboxd.com/data/export/" target="_blank" rel="noopener">letterboxd.com/data/export</a> in your browser and sign in. If the Letterboxd app opens instead, <button type="button" class="del" id="copyexport">copy the link</button> and paste it into your browser. On a phone, turn on “Desktop site” if it does not appear.</li><li>Download the ZIP file.</li><li>Choose it below, without unzipping it.</li></ol>
   <label class="drop" id="drop"><input id="file" type="file" accept=".zip,.csv" class="sr"><b id="filelabel">Choose your ZIP</b><span>or drop it here. diary.csv works too.</span></label>
   <p class="note">The file is read on this device and is not uploaded. Film titles are sent to TMDB to find artwork and cast.</p>
   <p id="found" role="status"></p>

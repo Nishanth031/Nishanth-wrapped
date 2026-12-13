@@ -160,3 +160,11 @@ $('go').onclick=async()=>{
 for(const id of ['name','year']){$(id).value=st[id];$(id).oninput=()=>{st[id]=id==='year'?+$(id).value:$(id).value;keep();recolour();found()}}
 addEventListener('pageshow',()=>{$('go').disabled=false;$('msg').textContent='';$('meter').hidden=true;$('again').hidden=!load('wrapData',null)});
 recolour(); found(); show(location.hash==='#tv'&&films().length?3:0);
+
+/* the export page only works in a browser, but phones like to hand letterboxd.com links to the app */
+{const URL_='https://letterboxd.com/data/export/', link=$('export'), ua=navigator.userAgent;
+ // Android: ask for Chrome by name; if it is missing, the fallback opens the page as usual
+ if(/Android/i.test(ua)){link.href='intent://letterboxd.com/data/export/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(URL_)+';end';link.removeAttribute('target')}
+ // iPhone and iPad: a page of ours that forwards is not treated as a tap on a Letterboxd link
+ else if(/iPhone|iPad|iPod/.test(ua))link.href='/app/export.html';
+ $('copyexport').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(URL_);b.textContent='link copied'}catch{prompt('Copy this link',URL_)}}}
