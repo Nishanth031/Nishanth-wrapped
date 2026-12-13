@@ -6,7 +6,10 @@ module.exports = async (req, res) => {
   const key = process.env.TMDB_KEY;
   if (!key) return res.status(501).json({ ready: false });
   const { path, query, year, ids } = req.query;
-  if (!path) return res.status(200).json({ ready: true });
+  if (!path) {
+    res.setHeader('Cache-Control', 's-maxage=3600');
+    return res.status(200).json({ ready: true });
+  }
   // only the lookups the app makes, so this cannot be used for anything else
   if (path === '/batch') return batch(key, String(ids || ''), res);
   if (path === '/lookup') return lookup(key, String(query || '').slice(0, 200), year, res);
@@ -19,7 +22,7 @@ module.exports = async (req, res) => {
   const token = key.startsWith('eyJ');
   if (!token) url.searchParams.set('api_key', key);
   try {
-    const r = await fetch(url, token ? { headers: { Authorization: 'Bearer ' + key } } : {});
+    const r = await ask(url, token ? { headers: { Authorization: 'Bearer ' + key } } : {});
     if (r.ok) res.setHeader('Cache-Control', 's-maxage=86400');
     res.status(r.status).json(await r.json());
   } catch {
@@ -46,12 +49,22 @@ function compact(m) {
   };
 }
 
+// when TMDB says "too many requests", wait as long as it asks (a few seconds at most) and try again
+async function ask(url, options) {
+  for (let tries = 0; ; tries++) {
+    const r = await fetch(url, options);
+    if (r.status !== 429 || tries === 2) return r;
+    const wait = Math.min(Number(r.headers?.get('retry-after')) || 1, 3);
+    await new Promise(ok => setTimeout(ok, wait * 1000 + Math.random() * 500));
+  }
+}
+
 const getter = key => async (path, params) => {
     const url = new URL('https://api.themoviedb.org/3' + path);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
     const token = key.startsWith('eyJ');
     if (!token) url.searchParams.set('api_key', key);
-    const r = await fetch(url, token ? { headers: { Authorization: 'Bearer ' + key } } : {});
+    const r = await ask(url, token ? { headers: { Authorization: 'Bearer ' + key } } : {});
     if (!r.ok) throw r.status;
     return r.json();
 };

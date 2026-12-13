@@ -45,6 +45,33 @@
           "value": "default-src 'self'; script-src 'self' 'sha256-bMcx3gl2Lj8eNXlLSs+RpvDPlUarGl7/fG7pxlh4+Rw=' 'sha256-A+KG7zpAPoQD+X4EffZO0PO2Vro4d48YCF1DZtONwQY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org https://static.tvmaze.com; connect-src 'self' https://api.tvmaze.com https://image.tmdb.org https://static.tvmaze.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
+    },
+    {
+      "source": "/app/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/app/([^/]+)\\.(js|css)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, stale-while-revalidate=600"
+        }
+      ]
+    },
+    {
+      "source": "/(img|share)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     }
   ]
 }

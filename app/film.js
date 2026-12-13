@@ -3,7 +3,8 @@ async function tmdb(path,params={}){
   for(let tries=0;;tries++){
     try{const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}),{signal:AbortSignal.timeout?.(12000)});
       if(r.ok)return await r.json(); throw r.status}
-    catch(e){if(tries)throw e; await new Promise(ok=>setTimeout(ok,1200))}
+    // try twice more, further apart and not all at the same moment, unless the request was refused
+    catch(e){if(tries===2||e===400||e===403||e===501)throw e; await new Promise(ok=>setTimeout(ok,1200*(tries+1)+Math.random()*800))}
   }
 }
 const IMG='https://image.tmdb.org/t/p/';
