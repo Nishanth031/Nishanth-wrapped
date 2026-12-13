@@ -90,7 +90,7 @@ add('c1',[`<p>If your year had a character, it was</p>`,`<h1>${esc(persona[0])}<
 
 /* 13 share card */
 add('base',[`<canvas class="card" width="1080" height="1920" role="img" aria-label="Summary of ${esc(D.name)}'s ${year}"></canvas>`,
-  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-send>Send link</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">${visiting?'Make yours':'Edit'}</a></div>`],{ms:0,enter:drawCard});
+  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-send>Share</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">${visiting?'Make yours':'Edit'}</a></div>`],{ms:0,enter:drawCard});
 
 /* 14 credits, on their own screen */
 add('c3',[`<h2>Credits</h2>`,`<p>Made with a template by <a href="https://github.com/Nishanth031" target="_blank" rel="noopener">Nishanth</a> (<a href="https://instagram.com/nnishh.au" target="_blank" rel="noopener">@nnishh.au</a>).</p>`,
