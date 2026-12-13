@@ -31,8 +31,9 @@ document.title=D.name+"'s "+year+' Wrapped';
 const count=(list,k)=>Object.entries(list.reduce((o,f)=>(f[k]&&(o[f[k]]=(o[f[k]]||0)+1),o),{})).sort((a,b)=>b[1]-a[1]);
 const uniq=[...new Map(F.map(f=>[f.t,f])).values()];
 const times=t=>F.filter(f=>f.t===t).length;
-const P=f=>f.p?`<img class="p" src="img/${esc(f.p)}" alt="${esc(f.t)} poster">`:`<div class="p noimg">${esc(f.t)}</div>`;
+const P=f=>f.p?`<img class="p" src="${/^https:/.test(f.p)?'':'img/'}${esc(f.p)}" alt="${esc(f.t)} poster">`:`<div class="p noimg">${esc(f.t)}</div>`;
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const stars=f=>f.r?f.r+' stars':'Not rated';
 const grid=(cls,list,cap)=>`<div class="grid ${cls}">`+list.map(f=>cap?`<figure>${P(f)}<figcaption>${cap(f)}</figcaption></figure>`:P(f)).join('')+'</div>';
 let html='';
 const sec=(id,dense,body)=>{html+=`<section id="${id}" class="${dense?'dense':''}"><div class="art" aria-hidden="true">`+[['-2%',-24,'-60%',0],['6%',-14,'60%',.08],['90%',-14,'-60%',.08],['97%',-24,'60%',0]].map(([t,r,x,d])=>`<b style="--t:${t};--r:${r}deg;--x:${x};--d:${d}s"></b>`).join('')+`</div><div class="in">${body}</div></section>`};
@@ -46,7 +47,7 @@ const M='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const by=M.map((_,i)=>F.filter(f=>+String(f.d).slice(5,7)===i+1)), max=Math.max(1,...by.map(x=>x.length));
 sec('months',1,`<h2>Your year, month by month</h2><ol class="months">${by.map((l,i)=>`<li><button type="button" data-t="${M[i]}: ${l.map(f=>esc(f.t)).join(', ')||'Nothing logged'}"><b>${l.length}</b><i style="--h:${l.length/max}"></i><span>${M[i]}</span></button></li>`).join('')}</ol><p class="tip" aria-live="polite">Tap a month to see what you watched.</p>`);
 const day=count(F.filter(f=>f.d),'d')[0];
-if(day&&day[1]>1){const l=F.filter(f=>f.d===day[0]).slice(0,4);sec('day',1,`<h2>${new Date(day[0]+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})} was your busiest day</h2><p class="lead">${plural(day[1],'film')}, one day.</p>${grid('four',l,f=>f.r+' stars')}`)}
+if(day&&day[1]>1){const l=F.filter(f=>f.d===day[0]).slice(0,4);sec('day',1,`<h2>${new Date(day[0]+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})} was your busiest day</h2><p class="lead">${plural(day[1],'film')}, one day.</p>${grid('four',l,stars)}`)}
 const g=count(F,'g'), top=g[0]&&g[0][0];
 if(top)sec('genres',1,`<h2>You watch ${esc(top.toLowerCase())}.<br>You like ${esc(top.toLowerCase())}.</h2><ol class="genres">${g.slice(0,5).map(([n,v])=>`<li><span>${esc(n)}</span><i style="--w:${v/g[0][1]}"></i><b>${v}</b></li>`).join('')}</ol>`);
 const five=uniq.filter(f=>f.r===5);
@@ -61,14 +62,14 @@ if(again.length)sec('again',1,`<h2>The ones you could not leave</h2><ul class="a
 const lang=count(F,'lang').slice(0,4);
 if(lang.length)sec('lang',0,`<h2>Home is ${esc(lang[0][0])} cinema</h2><ul class="lang">${lang.map(([n,v])=>`<li><b>${v}</b><span>${esc(n)}</span></li>`).join('')}</ul>`);
 if(five.length)sec('five',1,`<h2>Your five-star films</h2><p class="lead">The ones you would defend in any argument.</p>${grid('six',five.slice(0,16))}`);
-if(series.length)sec('series',1,`<h2>Then the series took over</h2><ul class="again">${series.slice(0,5).map(x=>`<li><div><h3>${esc(x.t)}</h3><p>${x.r?x.r+' out of 5':'Watching now'}</p></div></li>`).join('')}</ul>`);
+if(series.length)sec('series',1,`<h2>Then the series took over</h2><ul class="again">${series.slice(0,5).map(x=>`<li>${x.p?P(x):''}<div><h3>${esc(x.t)}</h3><p>${x.r?x.r+' out of 5':'Watching now'}</p></div></li>`).join('')}</ul>`);
 const avg=(uniq.reduce((n,f)=>n+(f.r||0),0)/uniq.filter(f=>f.r).length||0).toFixed(1);
-sec('you',0,`<p class="lead">Your ${year} viewer type</p><h2 class="persona">The ${esc(top||'Movie')} Loyalist</h2><p class="lead">You go back to what made you happy. Your average is ${avg}.</p>`);
+sec('you',0,`<p class="lead">Your ${year} viewer type</p><h2 class="persona">The ${esc(top||'Movie')} Loyalist</h2><p class="lead">You go back to what made you happy.${+avg?` Your average is ${avg}.`:''}</p>`);
 const hero=count(F,'hero')[0]?.[0]||'-', stud=count(F,'studio')[0]?.[0]||'-';
-sec('end',1,`<div class="sum"><h2>${esc(D.name)}, ${year}</h2><dl>${[['Film watches',F.length],['Theatre visits',th.length],['Five-star films',five.length],['Series',series.length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}${[['Top genre',top||'-'],['Average rating',avg+' stars'],['Top hero',hero],['Top studio',stud]].map(([a,b])=>`<div><dt>${a}</dt><dd class="nm">${esc(b)}</dd></div>`).join('')}</dl></div><p class="lead">Screenshot this one for your friends. See you in ${year+1}.</p><div class="acts"><button type="button" class="btn" data-go="0">Watch it again</button><button type="button" class="btn" data-credits>Full credits</button></div>`);
+sec('end',1,`<div class="sum"><h2>${esc(D.name)}, ${year}</h2><dl>${[['Film watches',F.length],['Theatre visits',th.length],['Five-star films',five.length],['Series',series.length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}${[['Top genre',top||'-'],['Average rating',+avg?avg+' stars':'-'],['Top hero',hero],['Top studio',stud]].map(([a,b])=>`<div><dt>${a}</dt><dd class="nm">${esc(b)}</dd></div>`).join('')}</dl></div><p class="lead">Screenshot this one for your friends. See you in ${year+1}.</p><div class="acts"><button type="button" class="btn" data-go="0">Watch it again</button><button type="button" class="btn" data-credits>Full credits</button></div>`);
 sec('made',0,MADE);
 document.getElementById('stage').insertAdjacentHTML('beforeend',html);
-document.querySelector('#credits .cred').innerHTML=uniq.map(f=>`<article>${P(f)}<div><h3>${esc(f.t)}</h3><p>${esc(f.g)}, ${f.r} stars</p><dl>${[['Hero','hero'],['Heroine','heroine'],['Director','director'],['Studio','studio']].map(([a,k])=>`<dt>${a}</dt><dd>${esc(f[k]||'-')}</dd>`).join('')}</dl></div></article>`).join('');
+document.querySelector('#credits .cred').innerHTML=uniq.map(f=>`<article>${P(f)}<div><h3>${esc(f.t)}</h3><p>${[f.g&&esc(f.g),stars(f)].filter(Boolean).join(', ')}</p><dl>${[['Hero','hero'],['Heroine','heroine'],['Director','director'],['Studio','studio']].map(([a,k])=>`<dt>${a}</dt><dd>${esc(f[k]||'-')}</dd>`).join('')}</dl></div></article>`).join('');
 '''
 made=re.search(r'<section id="made".*?<div class="in">(.*?)</div></section>',src,re.S).group(1)
 made=made.replace('Made by</p>','Template by</p>')
@@ -78,3 +79,10 @@ html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="
 <div id="credits" class="cream" hidden><header><h2>The full credits</h2><button type="button" class="btn" id="close">Close</button></header><div class="cred"></div></div></main>
 <script src="data.js"></script><script>const MADE={json.dumps(made)};(()=>{{{RENDER}}})();</script><script>{engine}</script></body></html>'''
 (ROOT/'template'/'index.html').write_text(html,encoding='utf-8')
+
+# the app's wrap view: same slides, data comes from what the visitor entered at /app/
+credit=('<p class="lead"><a href="/app/" style="color:#fff">Edit your wrap</a></p><p class="lead" style="font-size:12px">TV data: <a href="https://www.tvmaze.com" style="color:#fff">TVmaze</a> (CC BY-SA). '
+  'This product uses the TMDB API but is not endorsed or certified by TMDB.</p>')
+app=html.replace('<script src="data.js"></script>',"<script>try{window.WRAP=JSON.parse(localStorage.getItem('wrapData'))}catch{}if(!window.WRAP?.films?.length)location.replace('/app/')</script>")
+app=app.replace('const MADE='+json.dumps(made),'const MADE='+json.dumps(made+credit))
+(ROOT/'app'/'wrap.html').write_text(app,encoding='utf-8')

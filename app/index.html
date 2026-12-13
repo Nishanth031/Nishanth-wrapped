@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your Wrapped</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#000;color:#fff;line-height:1.4;padding:24px 16px 48px}
+main{max-width:560px;margin:0 auto;display:grid;gap:20px}
+h1{font-size:34px;line-height:1.05}h2{font-size:20px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid #444;background:#111;color:#fff;padding:11px 14px}
+input{width:100%}button{cursor:pointer}button.main{background:#e30613;border-color:#e30613;font-weight:700}
+:focus-visible{outline:3px solid #ff6fae;outline-offset:2px}
+ul{list-style:none;display:grid;gap:12px}
+li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
+img,.no{width:56px;aspect-ratio:2/3;object-fit:cover;background:#222;border-radius:4px}
+small{color:#bbb;display:block}a{color:#ff8fb1}
+#msg:empty{display:none}
+
+h2{margin-top:8px}label.f{display:grid;gap:6px}
+#films li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #222;padding-bottom:10px}
+#films label{display:flex;gap:8px;align-items:center;white-space:nowrap}
+input[type=checkbox]{width:22px;height:22px;accent-color:#e30613}button:disabled{opacity:.5;cursor:default}</style></head><body><main>
+<h1>Make your Wrapped from Letterboxd</h1>
+<label class="f">Your name<input id="name" autocomplete="given-name"></label>
+<label class="f">Year<input id="year" type="number" value="2026"></label>
+<label class="f">Your Letterboxd export (the ZIP, or diary.csv)<input id="file" type="file" accept=".zip,.csv"></label>
+<p><small>On letterboxd.com, sign in and open <a href="https://letterboxd.com/data/export/" target="_blank" rel="noopener">letterboxd.com/data/export</a>. The file is read on this device and is not uploaded.</small></p>
+<p id="msg" role="status"></p>
+<h2 id="count" hidden></h2><ul id="films"></ul>
+<h2>TV shows</h2><p><a href="/app/tv.html" id="tvlink">Add TV shows</a></p>
+<h2>Posters, cast and genres (optional)</h2>
+<label class="f">TMDB API key<input id="key" type="password" autocomplete="off"></label>
+<p><small>Get a free key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a>. With a key, your film titles are sent to TMDB to look them up. Without one, your wrap has no posters, genres or cast. This product uses the TMDB API but is not endorsed or certified by TMDB.</small></p>
+<button type="button" class="main" id="go" disabled>Show my wrap</button>
+</main><script src="/app/app.js"></script></body></html>
