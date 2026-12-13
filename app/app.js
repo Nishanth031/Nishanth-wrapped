@@ -126,7 +126,8 @@ const IMG='https://image.tmdb.org/t/p/';
 // wide artwork: prefer one with the title lettered on it (a landscape poster), else the clean still
 function landscape(m){
   const list=m.images?.backdrops||[], best=l=>l.sort((a,b)=>b.vote_average-a.vote_average)[0];
-  const pick=best(list.filter(i=>i.iso_639_1===m.original_language))||best(list.filter(i=>i.iso_639_1==='en'));
+  // a title in the film's own language first, then English, then any other lettered one
+  const pick=best(list.filter(i=>i.iso_639_1===m.original_language))||best(list.filter(i=>i.iso_639_1==='en'))||best(list.filter(i=>i.iso_639_1));
   const path=pick?.file_path||m.backdrop_path; return path?IMG+'w1280'+path:undefined;
 }
 async function details(f){

@@ -125,7 +125,8 @@ async function drawCard(node){
     show(ease(t,100),()=>fit(D.name,350,110));show(ease(t,300),()=>soft(`${year} in films`,415,46));
     // one picture, the film of the year, opening up and slowly drawing closer
     show(ease(t,600,1100),()=>{const open=ease(t,600,1100);x.beginPath();x.roundRect(540-460*open,470,920*open,518,28);x.clip();
-      if(poster){x.fillStyle=v['--c1'];x.fillRect(80,470,920,518);const h=518,w=h*poster.width/poster.height;x.drawImage(poster,540-w/2,470,w,h);return}
+      if(poster){const over=920/poster.width, tall=poster.height*over;x.drawImage(poster,80,729-tall/2,920,tall);x.fillStyle='#0009';x.fillRect(80,470,920,518);
+        const h=478,w=h*poster.width/poster.height;x.drawImage(poster,540-w/2,490,w,h);return}
       if(!wide){x.fillStyle=v['--c1'];x.fillRect(80,470,920,518);return}
       const zoom=1+.08*Math.min(1,t/CLIP), sw=Math.min(wide.width,wide.height*16/9)/zoom, sh=sw*9/16;
       x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,470,920,518)});
