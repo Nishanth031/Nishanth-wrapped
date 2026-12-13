@@ -42,6 +42,12 @@ if(five.length>1){
   add('base',[`<h2>Your top ${five.length}</h2>`,`<div class="stack">${five.map((f,i)=>`<div class="item" style="--n:${five.length-1-i}"><span class="num">${i+1}</span>${frame(f,esc(f.t))}</div>`).join('')}</div>`],{ms:9000});
 }
 const one=ranked[0];
+if(ranked.length>2){
+  const picks=ranked.slice(0,3).sort((a,b)=>a.t.length%7-b.t.length%7||b.t.localeCompare(a.t));
+  add('c2',[`<h2>Before we tell you: which one was your film of the year?</h2>`,
+    `<div class="quiz">${picks.map(f=>`<button type="button" data-guess="${f===one?1:0}">${frame(f)}<span>${esc(f.t)}</span></button>`).join('')}</div>`,
+    `<p role="status" class="verdict">Tap your guess.</p>`],{ms:0});
+}
 add('photo',[one.bd?`<img class="backdrop" src="${esc(one.bd)}" alt="">`:'',`<p>Your film of the year</p>`,frame(one),`<h1>${esc(one.t)}</h1>`,
   one.r?`<div class="stars" aria-label="${one.r} out of 5">${starText(one.r)}</div>`:'',
   `<p>${[one.director&&'Directed by '+esc(one.director),one.n>1&&'watched '+one.n+' times',one.th&&'seen on the big screen'].filter(Boolean).join(', ')}</p>`],{ms:8000});
@@ -85,14 +91,23 @@ async function drawCard(node){
   const c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.vars, fam=v['--display'];
   const [img]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('700 40px Figtree')]);
   const fit=(t,y,size,w=920,font=fam,colour=v['--ink'],left=80)=>{x.fillStyle=colour;do{x.font=`800 ${size}px ${font}`;size-=2}while(x.measureText(t).width>w&&size>22);x.fillText(t,left,y,w)};
-  x.fillStyle=v['--bg'];x.fillRect(0,0,1080,1920);
-  x.fillStyle=v['--c1'];x.fillRect(0,0,1080,330); fit(D.name,170,120,920,fam,v['--on']); fit(`${year} in films`,265,66,920,fam,v['--on']);
-  if(img){const h=608;x.drawImage(img,0,(img.height-img.width*9/16)/2,img.width,img.width*9/16,0,330,1080,h)}else{x.fillStyle=v['--c2'];x.fillRect(0,330,1080,608);fit(one.t,660,90,920,fam,v['--on'])}
-  fit('Film of the year',1015,34,920,'Figtree'); fit(one.t,1100,76);
+  const posters=(await Promise.all(ranked.slice(0,5).map(f=>image(f.p)))).map((i,k)=>({i,f:ranked[k]}));
+  // swirling gradient in the person's colours
+  const swirl=x.createConicGradient(.6,760,520);[v['--c1'],v['--c2'],v['--c3'],v['--c1'],v['--c2'],v['--c1']].forEach((col,k)=>swirl.addColorStop(k/5,col));
+  x.fillStyle=swirl;x.fillRect(0,0,1080,1920);
+  x.strokeStyle=v['--bg'];x.globalAlpha=.16;x.lineWidth=46;for(let r=120;r<1500;r+=150){x.beginPath();for(let q=0;q<=6.4;q+=.1){const d=r+34*Math.sin(q*3+r/90);x.lineTo(760+d*Math.cos(q),520+d*Math.sin(q))}x.stroke()}x.globalAlpha=1;
+  fit(D.name,170,130,920,fam,v['--on']);fit(`${year} in films`,255,62,920,fam,v['--on']);
+  // scattered collage, number one on top
+  const spots=[[540,610,400,-3],[235,520,270,-11],[850,540,270,10],[200,880,240,7],[880,890,240,-8]];
+  posters.map((p,k)=>({...p,at:spots[k]})).reverse().forEach(({i,f,at:[cx,cy,w,a]})=>{const h=w*1.5;x.save();x.translate(cx,cy);x.rotate(a*Math.PI/180);
+    x.shadowColor='#0008';x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle=v['--bg'];x.fillRect(-w/2-10,-h/2-10,w+20,h+20);x.shadowColor='transparent';
+    if(i)x.drawImage(i,-w/2,-h/2,w,h);else{x.textAlign='center';fit(f.t,0,44,w-24,fam,v['--ink'],0)}x.restore()});
+  x.fillStyle=v['--bg'];x.beginPath();x.roundRect(40,1085,1000,795,44);x.fill();
+  fit('Film of the year',1160,32,920,'Figtree');fit(one.t,1235,72);
   const stats=[['Watches',String(F.length)],['Theatre',String(th.length)],['Hours',mins?String(Math.round(mins/60)):'-'],['Shows',String(series.length)]];
-  stats.forEach(([a,b],i)=>{const left=80+i*240;fit(b,1250,92,210,fam,v['--ink'],left);fit(a,1305,34,210,'Figtree',v['--ink'],left)});
-  [['Top genre',top],['Top hero',count('hero')[0]?.[0]],['Top director',count('director')[0]?.[0]]].filter(r=>r[1]).forEach(([a,b],i)=>{fit(a,1400+i*110,30,920,'Figtree');fit(b,1455+i*110,54)});
-  x.fillStyle=v['--c2'];x.fillRect(0,1710,1080,210); fit(persona[0],1810,62,920,fam,v['--on']); fit(theme.name,1870,34,920,'Figtree',v['--on']);
+  stats.forEach(([a,b],i)=>{const left=80+i*240;fit(b,1380,92,210,fam,v['--ink'],left);fit(a,1430,32,210,'Figtree',v['--ink'],left)});
+  [['Top genre',top],['Top hero',count('hero')[0]?.[0]],['Top director',count('director')[0]?.[0]]].filter(r=>r[1]).forEach(([a,b],i)=>{fit(a,1515+i*100,28,920,'Figtree');fit(b,1565+i*100,48)});
+  x.fillStyle=v['--c1'];x.beginPath();x.roundRect(64,1780,952,76,38);x.fill();fit(`${persona[0]}  /  ${theme.name}`,1832,36,870,fam,v['--on'],104);
 }
 async function share(node){
   const c=node.querySelector('canvas'), note=node.querySelector('[role=status]');
@@ -133,7 +148,13 @@ stage.onpointerdown=e=>{if(e.target.closest('a,button'))return;down={x:e.clientX
 stage.onpointerup=e=>{held=false;if(!down)return;const dx=e.clientX-down.x,ms=performance.now()-down.t;down=null;
   if(Math.abs(dx)>50)go(at+(dx<0?1:-1));else if(ms<350){const r=stage.getBoundingClientRect();go(at+(e.clientX-r.left<r.width*.3?-1:1))}};
 stage.onpointercancel=()=>{held=false;down=null};
-stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share(node)};
+function guess(b){
+  const all=[...node.querySelectorAll('[data-guess]')]; if(all.some(x=>x.disabled))return;
+  all.forEach(x=>{x.disabled=true;x.classList.add(x.dataset.guess==='1'?'right':'wrong')});
+  node.querySelector('.verdict').textContent=b.dataset.guess==='1'?'You know yourself well.':'Not quite. Here is the real one.';
+  const here=at; setTimeout(()=>{if(at===here)go(here+1)},1800);
+}
+stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.guess!==undefined){guess(b);return}if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share(node)};
 addEventListener('keydown',e=>{if(e.target.closest('a,button')&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   if(e.key==='ArrowRight')go(at+1);else if(e.key==='ArrowLeft')go(at-1);else if(e.key===' '){e.preventDefault();held=!held}});
 go(0); requestAnimationFrame(tick);
