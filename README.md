@@ -12,12 +12,47 @@ The code is open source. Use it to make your own.
 
 Free, with nothing to install. You need a Letterboxd account, but the app needs no sign-up or API key.
 
-1. Open [padam-recap.vercel.app](https://padam-recap.vercel.app), type your name, pick the year and press **Start**.
-2. Open [letterboxd.com/data/export](https://letterboxd.com/data/export/) **in your browser** and sign in. If the Letterboxd app opens instead, press **copy the link** in Padam Recap and paste it into your browser. On a phone, turn on **Desktop site** if the export does not appear.
-3. Download the ZIP and choose it in Padam Recap, without unzipping it.
-4. Tap the films you saw in a theatre.
-5. Add any TV shows, rate them, mark whether you are still watching, and press **Make my wrap**.
-6. To send it to friends, press **Share**, then **Copy link**.
+### 1. Open the site
+
+Open [padam-recap.vercel.app](https://padam-recap.vercel.app), type your name, pick the year and press **Start**.
+
+<img src="docs/guide/step-1.jpg" width="360" alt="Start page with the Start button marked">
+
+### 2. Get your diary
+
+Open [letterboxd.com/data/export](https://letterboxd.com/data/export/) **in your browser** and sign in. If the Letterboxd app opens instead, press **copy the link** in Padam Recap and paste it into your browser. On a phone, turn on **Desktop site** if the export does not appear.
+
+<img src="docs/guide/step-2.jpg" width="360" alt="Letterboxd diary instructions with copy the link marked">
+
+### 3. Sign in to Letterboxd
+
+Sign in, then download the ZIP file.
+
+<img src="docs/guide/step-3.jpg" width="360" alt="Letterboxd sign in screen">
+
+### 4. Upload the ZIP
+
+Choose the ZIP in Padam Recap without unzipping it, then press **Next: theatre**.
+
+<img src="docs/guide/step-4.jpg" width="360" alt="ZIP chosen, with the Next button marked">
+
+### 5. Mark your theatre films
+
+Tap the films you saw in a theatre.
+
+<img src="docs/guide/step-5.jpg" width="360" alt="List of films with one marked as seen in a theatre">
+
+### 6. Add your TV shows
+
+Add any TV shows, rate them, mark whether you are still watching, and press **Make my wrap**.
+
+<img src="docs/guide/step-6.jpg" width="360" alt="TV show rating screen with Make my wrap marked">
+
+### 7. Share it
+
+To send it to friends, press **Share**, then **Copy link**.
+
+<img src="docs/guide/step-7.jpg" width="360" alt="Share box with Copy link marked">
 
 You get animated stories in a colour theme of your own (you can change it), landscape film artwork, your favourite actors and directors, a guess-your-film-of-the-year question, and a summary card that shares to your story as a short video where the browser supports it.
 
