@@ -85,8 +85,12 @@ add('c1',[`<p>If your year had a character, it was</p>`,`<h1>${esc(persona[0])}<
 
 /* 13 share card */
 add('base',[`<canvas class="card" width="1080" height="1920" role="img" aria-label="Summary of ${esc(D.name)}'s ${year}"></canvas>`,
-  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">Edit</a></div>`,
-  `<p class="small" role="status">Made with a template by <a href="https://github.com/Nishanth031" target="_blank" rel="noopener">Nishanth</a> (<a href="https://instagram.com/nnishh.au" target="_blank" rel="noopener">@nnishh.au</a>). TV data: TVmaze (CC BY-SA). Film data: TMDB, which does not endorse or certify this site.</p>`],{ms:0,enter:drawCard});
+  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">Edit</a></div>`],{ms:0,enter:drawCard});
+
+/* 14 credits, on their own screen */
+add('c3',[`<h2>Credits</h2>`,`<p>Made with a template by <a href="https://github.com/Nishanth031" target="_blank" rel="noopener">Nishanth</a> (<a href="https://instagram.com/nnishh.au" target="_blank" rel="noopener">@nnishh.au</a>).</p>`,
+  `<p>TV data: <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA).</p>`,`<p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`,
+  `<button type="button" class="btn" data-go="0">Watch it again</button>`],{ms:0});
 
 /* the summary picture, drawn on a canvas so it can be shared */
 const image=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
@@ -137,7 +141,8 @@ async function drawSlide(n){
 }
 // the picture is made ahead of time, because sharing has to start straight from the tap
 let ready=null;
-function prepare(c){const here=at;c.toBlob(b=>{if(b&&here===at)ready=new File([b],`wrapped-${year}-${here+1}.png`,{type:'image/png'})},'image/png')}
+function setReady(file){ready=file;document.querySelectorAll('[data-share]').forEach(b=>b.disabled=!file)}
+function prepare(c){const here=at;c.toBlob(b=>{if(b&&here===at)setReady(new File([b],`wrapped-${year}-${here+1}.png`,{type:'image/png'}))},'image/png')}
 const toast=text=>{const t=document.querySelector('.toast');t.textContent=text;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent='',4000)};
 async function share(){
   if(!ready){toast('Still making the picture. Tap again in a second.');return}
@@ -147,7 +152,7 @@ async function share(){
     toast('Picture saved. Add it to your story from your gallery.');
   }catch(e){if(e.name!=='AbortError')toast('Could not share. Take a screenshot instead.')}
 }
-function later(n){ready=null;const here=at;clearTimeout(later.t);later.t=setTimeout(async()=>{if(here!==at||n.querySelector('canvas'))return;try{const c=await drawSlide(n);if(here===at)prepare(c)}catch{}},900)}
+function later(n){setReady(null);const here=at;clearTimeout(later.t);later.t=setTimeout(async()=>{if(here!==at||n.querySelector('canvas'))return;try{const c=await drawSlide(n);if(here===at)prepare(c)}catch{}},900)}
 
 /* player: tap right or left, hold to pause, swipe, arrows and space */
 const stage=document.getElementById('stage'), segs=stage.querySelector('.segs');
