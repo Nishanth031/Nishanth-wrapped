@@ -206,11 +206,22 @@ function later(n){setReady(null);const here=at;clearTimeout(later.t);later.t=set
 /* the link that carries this wrap, made ahead of time for the same reason as the picture */
 let link='';
 const makeLink=async()=>{let look=theirs;if(!visiting){try{look=JSON.parse(localStorage.getItem('wrapLook'))||{}}catch{look={}}}link=await Link.pack(D,look)};
+// the link is shown on screen, because share windows and copying can fail without saying so
 async function send(){
-  if(!link)await makeLink();
-  const copy=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copied. Paste it to your friend.')}catch{prompt('Copy this link',link)}};
-  if(!navigator.share)return copy();
-  try{await navigator.share({title:D.name+"'s "+year+' Wrapped',url:link})}catch(e){if(e.name!=='AbortError')copy()}
+  try{if(!link)await makeLink()}catch{toast('Could not make the link. Update your browser and try again.');return}
+  const d=document.createElement('dialog');d.className='colours sendbox';
+  d.innerHTML=`<h2>Share your Wrapped</h2><p>Send this link to a friend. It opens your wrap.</p><input readonly aria-label="Your link"><button type="button" data-a="copy" class="main">Copy link</button>${navigator.share?'<button type="button" data-a="apps">Share with an app</button>':''}<button type="button" data-a="done">Done</button>`;
+  const box=d.querySelector('input');box.value=link;box.onfocus=()=>box.select();
+  d.onclick=async e=>{const b=e.target.closest('button'),a=b?.dataset.a;
+    if(a==='done')d.close();
+    else if(a==='copy'){let ok=true;
+      try{await navigator.clipboard.writeText(link)}catch{box.focus();box.select();ok=document.execCommand('copy')}
+      b.textContent=ok?'Link copied':'Press Ctrl+C to copy'}
+    else if(a==='apps'){try{await navigator.share({title:D.name+"'s "+year+' Wrapped',url:link})}
+      catch(err){if(err.name!=='AbortError')b.textContent='That did not work. Use Copy link'}}};
+  d.addEventListener('close',()=>{d.remove();held=false});
+  for(const ev of ['pointerdown','pointerup','keydown'])d.addEventListener(ev,e=>e.stopPropagation());
+  held=true;document.body.append(d);d.showModal();d.querySelector('[data-a=copy]').focus();
 }
 
 /* player: tap right or left, hold to pause, swipe, arrows and space */

@@ -67,3 +67,6 @@ p{font-size:max(14px,4.3cqw)}
 .pair:has(.frame:nth-child(3)) .frame{width:auto;height:17cqh;justify-self:center}
 /* short phones: a fourth button needs a little room from the card */
 @media (max-height:660px){.card{height:52cqh}.actions .btn{padding:10px 14px}}
+/* the share box sits in the middle on a laptop */
+.sendbox p{margin-bottom:12px;font-size:15px}.sendbox input{width:100%;padding:12px;border-radius:12px;border:2px solid #fff5;background:#0004;color:#fff;font:inherit;font-size:14px}
+@media (min-width:600px){dialog.sendbox{margin:auto;border-radius:24px}}
