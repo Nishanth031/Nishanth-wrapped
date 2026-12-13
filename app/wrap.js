@@ -101,7 +101,9 @@ let run=0;
 async function drawCard(node){
   const id=++run, here=at, c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.now, fam=v['--display'], btn=node.querySelector('.actions [data-share]');
   const label=text=>btn.innerHTML=STORY+text; setReady(null);
-  const [wide]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
+  const [art]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
+  // no wide picture for this film: show its whole poster instead
+  const wide=art, poster=art?null:await image(one.p);
   if(id!==run)return;
   const ease=(t,from,len=800)=>1-(1-Math.min(1,Math.max(0,(t-from)/len)))**3;
   // fades a piece in while it floats up into place
@@ -123,6 +125,7 @@ async function drawCard(node){
     show(ease(t,100),()=>fit(D.name,350,110));show(ease(t,300),()=>soft(`${year} in films`,415,46));
     // one picture, the film of the year, opening up and slowly drawing closer
     show(ease(t,600,1100),()=>{const open=ease(t,600,1100);x.beginPath();x.roundRect(540-460*open,470,920*open,518,28);x.clip();
+      if(poster){x.fillStyle=v['--c1'];x.fillRect(80,470,920,518);const h=518,w=h*poster.width/poster.height;x.drawImage(poster,540-w/2,470,w,h);return}
       if(!wide){x.fillStyle=v['--c1'];x.fillRect(80,470,920,518);return}
       const zoom=1+.08*Math.min(1,t/CLIP), sw=Math.min(wide.width,wide.height*16/9)/zoom, sh=sw*9/16;
       x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,470,920,518)});
