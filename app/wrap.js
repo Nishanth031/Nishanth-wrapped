@@ -144,13 +144,15 @@ let ready=null;
 function setReady(file){ready=file;document.querySelectorAll('[data-share]').forEach(b=>b.disabled=!file)}
 function prepare(c){const here=at;c.toBlob(b=>{if(b&&here===at)setReady(new File([b],`wrapped-${year}-${here+1}.png`,{type:'image/png'}))},'image/png')}
 const toast=text=>{const t=document.querySelector('.toast');t.textContent=text;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent='',4000)};
+function save(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(ready);a.download=ready.name;a.click();
+  toast('Picture saved. Add it to your story from your gallery.');
+}
 async function share(){
   if(!ready){toast('Still making the picture. Tap again in a second.');return}
-  try{
-    if(navigator.canShare?.({files:[ready]})){await navigator.share({files:[ready]});return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(ready);a.download=ready.name;a.click();
-    toast('Picture saved. Add it to your story from your gallery.');
-  }catch(e){if(e.name!=='AbortError')toast('Could not share. Take a screenshot instead.')}
+  if(!navigator.canShare?.({files:[ready]}))return save();
+  try{await navigator.share({files:[ready]})}
+  catch(e){if(e.name!=='AbortError')save()}
 }
 function later(n){setReady(null);const here=at;clearTimeout(later.t);later.t=setTimeout(async()=>{if(here!==at||n.querySelector('canvas'))return;try{const c=await drawSlide(n);if(here===at)prepare(c)}catch{}},900)}
 
