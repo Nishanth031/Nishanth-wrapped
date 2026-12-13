@@ -12,6 +12,17 @@ li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
 img,.no{width:56px;aspect-ratio:2/3;object-fit:cover;background:#222;border-radius:4px}
 small{color:#bbb;display:block}a{color:#ff8fb1}
 #msg:empty{display:none}
+#mine li{grid-template-columns:56px 1fr;align-items:start;border-bottom:1px solid #222;padding-bottom:16px}
+.ctl{display:grid;gap:8px;justify-items:start}
+.stars{border:0;display:flex}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stars label{width:20px;height:44px;overflow:hidden;position:relative;cursor:pointer;color:#555;font-size:40px;line-height:44px}
+.stars span{position:absolute;left:0;width:40px;text-align:center}.stars label.r span{left:-20px}
+.stars input{position:absolute;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer;z-index:1}
+.stars label.on{color:#ffc233}.stars label:focus-within{outline:2px solid #ff6fae}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 12px}
+.seg button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.del{border:0;background:none;color:#bbb;padding:6px 0;text-decoration:underline}
+.done{display:block;text-align:center;background:#e30613;color:#fff;font-weight:700;border-radius:10px;padding:13px;text-decoration:none}
 </style></head><body><main>
 <p><a href="/app/">Back to your wrap</a></p>
 <h1>Add the TV shows you watched</h1>
@@ -21,7 +32,7 @@ small{color:#bbb;display:block}a{color:#ff8fb1}
 <ul id="results"></ul>
 <h2 id="count">Your shows</h2>
 <ul id="mine"></ul>
-<button type="button" id="copy" class="main" hidden>Copy for data.js</button>
+<a class="done" href="/app/">Done, back to your wrap</a>
 <p><small>TV data and images from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>. Your list stays in this browser.</small></p>
 </main><script>
 const $=id=>document.getElementById(id), KEY='wrapTV';
@@ -32,15 +43,32 @@ const thumb=s=>s.p?el('img',{src:s.p,alt:''}):el('div',{className:'no'});
 const info=s=>el('div',{},el('a',{href:s.url,target:'_blank',rel:'noopener',textContent:s.t}),el('small',{textContent:[s.y,s.g].filter(Boolean).join(', ')}));
 let found=[];
 function drawResults(){$('results').replaceChildren(...found.map(s=>{const has=mine.some(m=>m.id===s.id);
-const b=el('button',{type:'button',textContent:has?'Added':'Add',disabled:has,onclick:()=>{mine.push({...s});save();drawResults();drawMine()}});
+const b=el('button',{type:'button',textContent:has?'Added':'Add',disabled:has,onclick:()=>{mine.push({...s,w:false});save();drawResults();drawMine()}});
 return el('li',{},thumb(s),info(s),b)}))}
-function drawMine(){$('count').textContent=mine.length?`Your shows (${mine.length})`:'No shows added yet';$('copy').hidden=!mine.length;
+// ten radio buttons, each one half of a star
+function stars(s){
+  const box=el('fieldset',{className:'stars'},el('legend',{className:'sr',textContent:'Your rating for '+s.t}));
+  const note=el('small');
+  const paint=()=>{[...box.querySelectorAll('input')].forEach(i=>{i.checked=+i.value===s.r;i.parentNode.classList.toggle('on',+i.value<=(s.r||0))});note.textContent=s.r?s.r+' out of 5':'Tap a star to rate'};
+  for(let v=.5;v<=5;v+=.5){
+    const i=el('input',{type:'radio',name:'r'+s.id,value:v,ariaLabel:v+' stars'});
+    i.onclick=()=>{if(s.r===v)delete s.r;else s.r=v;save();paint()};
+    box.append(el('label',{className:v%1?'l':'r'},i,el('span',{ariaHidden:'true',textContent:'\u2605'})));
+  }
+  paint(); return el('div',{},box,note);
+}
+function status(s){
+  const box=el('div',{className:'seg',role:'group',ariaLabel:'Are you watching '+s.t+'?'});
+  const paint=()=>[...box.children].forEach((b,i)=>b.ariaPressed=String(!!s.w===(i===0)));
+  for(const [text,w] of [['Watching',true],['Not watching',false]])
+    box.append(el('button',{type:'button',textContent:text,onclick:()=>{s.w=w;save();paint()}}));
+  paint(); return box;
+}
+function drawMine(){$('count').textContent=mine.length?`Your shows (${mine.length})`:'No shows added yet';
 $('mine').replaceChildren(...mine.map(s=>{
-const sel=el('select',{ariaLabel:'Rating for '+s.t},el('option',{value:'',textContent:'Watching now'}));
-for(let v=5;v>=.5;v-=.5)sel.append(el('option',{value:v,textContent:v+' stars'}));
-sel.value=s.r??'';sel.onchange=()=>{if(sel.value)s.r=+sel.value;else delete s.r;save()};
-const del=el('button',{type:'button',textContent:'Remove',onclick:()=>{mine=mine.filter(m=>m!==s);save();drawResults();drawMine()}});
-return el('li',{},thumb(s),el('div',{},info(s),sel),del)}))}
+if(s.w===undefined)s.w=s.r===undefined;
+const del=el('button',{type:'button',className:'del',textContent:'Remove',onclick:()=>{mine=mine.filter(m=>m!==s);save();drawResults();drawMine()}});
+return el('li',{},thumb(s),el('div',{className:'ctl'},info(s),stars(s),status(s),del))}))}
 let timer,ctl;
 $('q').oninput=()=>{clearTimeout(timer);ctl?.abort();const q=$('q').value.trim();
 if(q.length<2){found=[];drawResults();$('msg').textContent='';return}
@@ -50,7 +78,5 @@ if(!r.ok)throw r.status;
 found=(await r.json()).map(({show:s})=>({id:s.id,t:s.name,y:(s.premiered||'').slice(0,4),g:(s.genres||[]).slice(0,2).join(', '),p:s.image?.medium||'',url:s.url}));
 $('msg').textContent=found.length?'':'No show found. Check the spelling.';drawResults()}
 catch(e){if(e.name!=='AbortError')$('msg').textContent=e===429?'Too many searches. Wait ten seconds and try again.':'Could not reach TVmaze. Check your connection and try again.'}},350)};
-$('copy').onclick=async()=>{const text='series: '+JSON.stringify(mine.map(({t,r,p})=>({t,r,p})));
-try{await navigator.clipboard.writeText(text);$('msg').textContent='Copied. Replace the series line in data.js with it.'}catch{prompt('Copy this line:',text)}};
 drawMine();
 </script></body></html>

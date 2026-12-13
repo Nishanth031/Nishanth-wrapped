@@ -88,7 +88,7 @@ $('go').onclick=async()=>{
         found.set(f.t+f.y,await details(f)); $('msg').textContent=`Looking up films: ${++done} of ${todo.length}`}}));
       list.forEach((f,i)=>Object.assign(out[i],found.get(f.t+f.y)));
     }
-    const series=load('wrapTV',[]).map(({t,r,p})=>({t,r,p}));
+    const series=load('wrapTV',[]).map(({t,r,p,w})=>({t,r,p,w:w??r===undefined}));
     if(!save('wrapData',{name:st.name.trim()||'You',year:st.year,films:out,series}))throw new Error('This browser cannot save your wrap. Turn off private browsing.');
     location.href='/app/wrap.html';
   }catch(e){$('msg').textContent=e.message;$('go').disabled=false}

@@ -62,7 +62,7 @@ if(again.length)sec('again',1,`<h2>The ones you could not leave</h2><ul class="a
 const lang=count(F,'lang').slice(0,4);
 if(lang.length)sec('lang',0,`<h2>Home is ${esc(lang[0][0])} cinema</h2><ul class="lang">${lang.map(([n,v])=>`<li><b>${v}</b><span>${esc(n)}</span></li>`).join('')}</ul>`);
 if(five.length)sec('five',1,`<h2>Your five-star films</h2><p class="lead">The ones you would defend in any argument.</p>${grid('six',five.slice(0,16))}`);
-if(series.length)sec('series',1,`<h2>Then the series took over</h2><ul class="again">${series.slice(0,5).map(x=>`<li>${x.p?P(x):''}<div><h3>${esc(x.t)}</h3><p>${x.r?x.r+' out of 5':'Watching now'}</p></div></li>`).join('')}</ul>`);
+if(series.length)sec('series',1,`<h2>Then the series took over</h2><ul class="again">${series.slice(0,5).map(x=>`<li>${x.p?P(x):''}<div><h3>${esc(x.t)}</h3><p>${[x.r&&x.r+' out of 5',(x.w??!x.r)?'Watching now':x.w===false&&!x.r&&'Watched'].filter(Boolean).join(', ')}</p></div></li>`).join('')}</ul>`);
 const avg=(uniq.reduce((n,f)=>n+(f.r||0),0)/uniq.filter(f=>f.r).length||0).toFixed(1);
 sec('you',0,`<p class="lead">Your ${year} viewer type</p><h2 class="persona">The ${esc(top||'Movie')} Loyalist</h2><p class="lead">You go back to what made you happy.${+avg?` Your average is ${avg}.`:''}</p>`);
 const hero=count(F,'hero')[0]?.[0]||'-', stud=count(F,'studio')[0]?.[0]||'-';
