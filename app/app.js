@@ -1,7 +1,9 @@
-const $=id=>document.getElementById(id), KEY='wrapState';
+const $=id=>document.getElementById(id), KEY='wrapState', TV='wrapTV';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-let st=load(KEY,{name:'',year:2026,all:[]});
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+let st=load(KEY,{name:'',year:2026,all:[]}), mine=load(TV,[]), step=0;
+const keep=()=>save(KEY,st), keepTV=()=>save(TV,mine);
 
 // Reads one file out of a ZIP, without a library. Only the top-level name matches,
 // because exports also hold deleted/ and orphaned/ copies.
@@ -36,64 +38,123 @@ function csv(text){
   return body.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
 }
 const films=()=>st.all.filter(f=>f.d.startsWith(st.year+'-'));
+const recolour=()=>{const t=Theme.make((st.name||'you').toLowerCase()+st.year);Theme.apply(t);$('grade').textContent=t.name};
 
-function draw(){
-  const list=films();
-  $('count').hidden=!st.all.length;
-  $('count').textContent=list.length?`${list.length} watches in ${st.year}. Tick the ones seen in a theatre.`:`No watches logged in ${st.year}. Try another year.`;
-  $('films').replaceChildren(...list.map(f=>{
-    const li=document.createElement('li'), who=document.createElement('div'), sm=document.createElement('small'), lab=document.createElement('label'), box=document.createElement('input');
-    who.textContent=f.t; sm.textContent=[f.d,f.r&&f.r+' stars'].filter(Boolean).join(', '); who.append(sm);
-    box.type='checkbox'; box.checked=!!f.th; box.ariaLabel=`${f.t} on ${f.d}, seen in a theatre`; box.onchange=()=>{f.th=box.checked;save(KEY,st)};
-    lab.append(box,'Theatre'); li.append(who,lab); return li}));
-  $('go').disabled=!list.length;
+/* steps */
+function show(n){
+  step=n; document.querySelectorAll('[data-step]').forEach(s=>s.hidden=+s.dataset.step!==n);
+  [...$('steps').children].forEach((li,i)=>{li.className=i===n?'on':i<n?'done':'';const b=li.firstChild;b.disabled=i>1&&!films().length;b.ariaCurrent=i===n?'step':'false'});
+  if(n===2)drawFilms(); if(n===3)drawMine();
+  scrollTo(0,0);
 }
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
 
-$('file').onchange=async()=>{
-  const file=$('file').files[0]; if(!file)return;
-  $('msg').textContent='Reading your file';
+/* diary */
+function found(){
+  const n=films().length;
+  $('found').textContent=!st.all.length?'':n?`Found ${n} ${n===1?'watch':'watches'} in ${st.year}.`:`No watches logged in ${st.year}. Change the year on the first step.`;
+  $('next1').disabled=!n;
+}
+async function read(file){
+  if(!file)return; $('found').textContent='Reading your file';
   try{
     const text=/\.zip$/i.test(file.name)?await unzip(await file.arrayBuffer(),'diary.csv'):await file.text();
-    st.all=csv(text).map(r=>({t:r.Name,y:r.Year,d:r['Watched Date']||r.Date,r:+r.Rating||undefined,th:/theat|cinema/i.test(r.Tags)}))
-      .sort((a,b)=>a.d.localeCompare(b.d));
-    $('msg').textContent=save(KEY,st)?'':'This browser cannot save your list, so the wrap will not open. Turn off private browsing.';
-    draw();
-  }catch(e){$('msg').textContent=e.message}
-};
+    st.all=csv(text).map(r=>({t:r.Name,y:r.Year,d:r['Watched Date']||r.Date,r:+r.Rating||undefined,th:/theat|cinema/i.test(r.Tags)})).sort((a,b)=>a.d.localeCompare(b.d));
+    $('filelabel').textContent=file.name; found(); show(1);
+    if(!keep())$('found').textContent='This browser cannot save your list. Turn off private browsing.';
+  }catch(e){$('found').textContent=e.message}
+}
+$('file').onchange=()=>read($('file').files[0]);
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}; drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');read(e.dataTransfer.files[0])};
+function drawFilms(){
+  $('films').replaceChildren(...films().map(f=>{
+    const tag=el('em'), b=el('button',{type:'button'},el('span',{},f.t,el('small',{textContent:[new Date(f.d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}),f.r&&f.r+' stars'].filter(Boolean).join(', ')})),tag);
+    const paint=()=>{b.ariaPressed=String(!!f.th);tag.textContent=f.th?'In a theatre':'At home'};
+    b.onclick=()=>{f.th=!f.th;keep();paint()}; paint(); return el('li',{},b)}));
+}
 
-// true when the site has its own key (see api/tmdb.js)
+/* TV shows */
+const thumb=s=>s.p?el('img',{className:'thumb',src:s.p,alt:''}):el('div',{className:'thumb'});
+const info=s=>el('div',{},el('b',{textContent:s.t}),el('small',{textContent:[s.y,s.g].filter(Boolean).join(', ')}));
+let hits=[];
+function drawResults(){$('results').replaceChildren(...hits.map(s=>{const has=mine.some(m=>m.id===s.id);
+  return el('li',{},thumb(s),info(s),el('button',{type:'button',className:'btn quiet small',textContent:has?'Added':'Add',disabled:has,onclick:()=>{
+    const show={...s,w:false}; mine.push(show); keepTV(); wide(show);
+    hits=[]; $('q').value=''; drawResults(); drawMine()}}))}))}
+// the wide artwork TVmaze calls a background
+async function wide(s){
+  try{const list=await(await fetch(`https://api.tvmaze.com/shows/${s.id}/images`)).json();
+    const bg=list.filter(i=>i.type==='background').sort((a,b)=>b.main-a.main)[0];
+    if(bg){s.bd=(bg.resolutions.medium||bg.resolutions.original).url;if(bg.resolutions.original)s.bd=bg.resolutions.original.url;keepTV()}}catch{}
+}
+function stars(s){ // ten radio buttons, each one half of a star
+  const box=el('fieldset',{className:'stars'},el('legend',{className:'sr',textContent:'Your rating for '+s.t})), note=el('small');
+  const paint=()=>{box.querySelectorAll('input').forEach(i=>{i.checked=+i.value===s.r;i.parentNode.classList.toggle('on',+i.value<=(s.r||0))});note.textContent=s.r?s.r+' out of 5':'Tap a star to rate'};
+  for(let v=.5;v<=5;v+=.5){const i=el('input',{type:'radio',name:'r'+s.id,value:v,ariaLabel:v+' stars'});
+    i.onclick=()=>{if(s.r===v)delete s.r;else s.r=v;keepTV();paint()};
+    box.append(el('label',{className:v%1?'l':'r'},i,el('span',{ariaHidden:'true',textContent:'★'})))}
+  paint(); return el('div',{},box,note);
+}
+function status(s){
+  const box=el('div',{className:'seg',role:'group',ariaLabel:'Are you watching '+s.t+'?'});
+  const paint=()=>[...box.children].forEach((b,i)=>b.ariaPressed=String(!!s.w===(i===0)));
+  for(const [text,w] of [['Watching',true],['Not watching',false]])box.append(el('button',{type:'button',textContent:text,onclick:()=>{s.w=w;keepTV();paint()}}));
+  paint(); return box;
+}
+function drawMine(){$('mine').replaceChildren(...mine.map(s=>el('li',{},thumb(s),el('div',{className:'ctl'},info(s),stars(s),status(s),
+  el('button',{type:'button',className:'del',textContent:'Remove',onclick:()=>{mine=mine.filter(m=>m!==s);keepTV();drawMine()}})))))}
+let timer,ctl;
+$('q').oninput=()=>{clearTimeout(timer);ctl?.abort();const q=$('q').value.trim();
+  if(q.length<2){hits=[];drawResults();$('tvmsg').textContent='';return}
+  timer=setTimeout(async()=>{ctl=new AbortController();$('tvmsg').textContent='Searching';
+    try{const r=await fetch('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q),{signal:ctl.signal});if(!r.ok)throw r.status;
+      hits=(await r.json()).slice(0,5).map(({show:s})=>({id:s.id,t:s.name,y:(s.premiered||'').slice(0,4),g:(s.genres||[]).slice(0,2).join(', '),p:s.image?.medium||''}));
+      $('tvmsg').textContent=hits.length?'':'No show found. Check the spelling.';drawResults()}
+    catch(e){if(e.name!=='AbortError')$('tvmsg').textContent=e===429?'Too many searches. Wait ten seconds and try again.':'Could not reach TVmaze. Check your connection and try again.'}},350)};
+
+/* TMDB, through api/tmdb.js so visitors never need a key */
 const shared=fetch('/api/tmdb').then(r=>r.ok?r.json():null).then(j=>!!j?.ready).catch(()=>false);
 async function tmdb(path,params={}){
   const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}));
   if(!r.ok)throw new Error('The film lookup did not answer. Wait a minute and try again.');
   return r.json();
 }
-async function details(f){
-  let hit=(await tmdb('/search/movie',{query:f.t,year:f.y})).results[0]||(await tmdb('/search/movie',{query:f.t})).results[0];
-  if(!hit)return null;
-  const m=await tmdb('/movie/'+hit.id,{append_to_response:'credits'}), cast=m.credits?.cast||[];
-  return {g:m.genres?.[0]?.name, hero:cast.find(c=>c.gender===2)?.name, heroine:cast.find(c=>c.gender===1)?.name,
-    director:m.credits?.crew?.find(c=>c.job==='Director')?.name, studio:m.production_companies?.[0]?.name,
-    lang:new Intl.DisplayNames(['en'],{type:'language'}).of(m.original_language||'en'),
-    p:m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:undefined};
+const IMG='https://image.tmdb.org/t/p/';
+// wide artwork: prefer one with the title lettered on it (a landscape poster), else the clean still
+function landscape(m){
+  const list=m.images?.backdrops||[], best=l=>l.sort((a,b)=>b.vote_average-a.vote_average)[0];
+  const pick=best(list.filter(i=>i.iso_639_1===m.original_language))||best(list.filter(i=>i.iso_639_1==='en'));
+  const path=pick?.file_path||m.backdrop_path; return path?IMG+'w1280'+path:undefined;
 }
-
+async function details(f){
+  const hit=(await tmdb('/search/movie',{query:f.t,year:f.y})).results[0]||(await tmdb('/search/movie',{query:f.t})).results[0];
+  if(!hit)return {};
+  const m=await tmdb('/movie/'+hit.id), cast=m.credits?.cast||[];
+  return {g:m.genres?.[0]?.name, run:m.runtime||undefined, hero:cast.find(c=>c.gender===2)?.name, heroine:cast.find(c=>c.gender===1)?.name,
+    director:m.credits?.crew?.find(c=>c.job==='Director')?.name, studio:m.production_companies?.[0]?.name,
+    lang:m.original_language?new Intl.DisplayNames(['en'],{type:'language'}).of(m.original_language):undefined,
+    p:m.poster_path?IMG+'w342'+m.poster_path:undefined, bd:landscape(m)};
+}
 $('go').onclick=async()=>{
   const list=films(), out=list.map(({y,...f})=>f);
+  if(!list.length){show(1);return}
   $('go').disabled=true;
   try{
     if(await shared){
-      const found=new Map(), todo=[...new Map(list.map(f=>[f.t+f.y,f])).values()]; let done=0, next=0;
+      const got=new Map(), todo=[...new Map(list.map(f=>[f.t+f.y,f])).values()]; let done=0,next=0; $('meter').hidden=false;
       await Promise.all(Array.from({length:4},async()=>{while(next<todo.length){const f=todo[next++];
-        found.set(f.t+f.y,await details(f)); $('msg').textContent=`Looking up films: ${++done} of ${todo.length}`}}));
-      list.forEach((f,i)=>Object.assign(out[i],found.get(f.t+f.y)));
+        got.set(f.t+f.y,await details(f)); done++; $('msg').textContent=`Finding artwork and cast: ${done} of ${todo.length}`; $('meter').firstChild.style.width=done/todo.length*100+'%'}}));
+      list.forEach((f,i)=>Object.assign(out[i],got.get(f.t+f.y)));
     }
-    const series=load('wrapTV',[]).map(({t,r,p,w})=>({t,r,p,w:w??r===undefined}));
+    await Promise.all(mine.filter(s=>!s.bd).map(wide));
+    const series=mine.map(({t,r,p,bd,w})=>({t,r,p,bd,w:!!w}));
     if(!save('wrapData',{name:st.name.trim()||'You',year:st.year,films:out,series}))throw new Error('This browser cannot save your wrap. Turn off private browsing.');
     location.href='/app/wrap.html';
-  }catch(e){$('msg').textContent=e.message;$('go').disabled=false}
+  }catch(e){$('msg').textContent=e.message;$('go').disabled=false;$('meter').hidden=true}
 };
 
-for(const id of ['name','year']){$(id).value=st[id];$(id).oninput=()=>{st[id]=id==='year'?+$(id).value:$(id).value.trim();if(id==='name')st.name=$(id).value;save(KEY,st);if(id==='year')draw()}}
-const shows=load('wrapTV',[]).length; if(shows)$('tvlink').textContent=`Edit TV shows (${shows} added)`;
-addEventListener('pageshow',()=>{$('msg').textContent='';draw()});
+for(const id of ['name','year']){$(id).value=st[id];$(id).oninput=()=>{st[id]=id==='year'?+$(id).value:$(id).value;keep();recolour();found()}}
+addEventListener('pageshow',()=>{$('go').disabled=false;$('msg').textContent='';$('meter').hidden=true;$('again').hidden=!load('wrapData',null)});
+recolour(); found(); show(location.hash==='#tv'&&films().length?3:0);

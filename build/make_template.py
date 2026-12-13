@@ -80,9 +80,3 @@ html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="
 <script src="data.js"></script><script>const MADE={json.dumps(made)};(()=>{{{RENDER}}})();</script><script>{engine}</script></body></html>'''
 (ROOT/'template'/'index.html').write_text(html,encoding='utf-8')
 
-# the app's wrap view: same slides, data comes from what the visitor entered at /app/
-credit=('<p class="lead"><a href="/app/" style="color:#fff">Edit your wrap</a></p><p class="lead" style="font-size:12px">TV data: <a href="https://www.tvmaze.com" style="color:#fff">TVmaze</a> (CC BY-SA). '
-  'This product uses the TMDB API but is not endorsed or certified by TMDB.</p>')
-app=html.replace('<script src="data.js"></script>',"<script>try{window.WRAP=JSON.parse(localStorage.getItem('wrapData'))}catch{}if(!window.WRAP?.films?.length)location.replace('/app/')</script>")
-app=app.replace('const MADE='+json.dumps(made),'const MADE='+json.dumps(made+credit))
-(ROOT/'app'/'wrap.html').write_text(app,encoding='utf-8')

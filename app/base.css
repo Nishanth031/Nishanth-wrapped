@@ -1,0 +1,20 @@
+@font-face{font-family:Bricolage;src:url(fonts/bricolage-grotesque-800.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Unbounded;src:url(fonts/unbounded-800.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Syne;src:url(fonts/syne-800.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Anton;src:url(fonts/anton-400.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-900.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo-black-400.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-500.woff2);font-weight:100 500;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-700.woff2);font-weight:600 900;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big{font-family:var(--display),system-ui,sans-serif;letter-spacing:var(--track);line-height:1.02;font-weight:800;overflow-wrap:anywhere;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+.btn{display:inline-block;border:0;border-radius:99px;padding:15px 26px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+.btn:active{transform:scale(.96)}
+.btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.btn:disabled{opacity:.35;cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

@@ -1,30 +1,46 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Make your Wrapped</title><style>[hidden]{display:none!important}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#000;color:#fff;line-height:1.4;padding:24px 16px 48px}
-main{max-width:560px;margin:0 auto;display:grid;gap:20px}
-h1{font-size:34px;line-height:1.05}h2{font-size:20px}
-input,select,button{font:inherit;border-radius:10px;border:1px solid #444;background:#111;color:#fff;padding:11px 14px}
-input{width:100%}button{cursor:pointer}button.main{background:#e30613;border-color:#e30613;font-weight:700}
-:focus-visible{outline:3px solid #ff6fae;outline-offset:2px}
-ul{list-style:none;display:grid;gap:12px}
-li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
-img,.no{width:56px;aspect-ratio:2/3;object-fit:cover;background:#222;border-radius:4px}
-small{color:#bbb;display:block}a{color:#ff8fb1}
-#msg:empty{display:none}
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your year in films</title><link rel="stylesheet" href="/app/base.css"><link rel="stylesheet" href="/app/flow.css"></head><body>
+<div class="motif" aria-hidden="true"></div>
+<main>
+<nav aria-label="Steps"><ol id="steps"><li><button type="button" data-go="0">You</button></li><li><button type="button" data-go="1">Films</button></li><li><button type="button" data-go="2">Theatre</button></li><li><button type="button" data-go="3">TV</button></li></ol></nav>
 
-h2{margin-top:8px}label.f{display:grid;gap:6px}
-#films li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #222;padding-bottom:10px}
-#films label{display:flex;gap:8px;align-items:center;white-space:nowrap}
-input[type=checkbox]{width:22px;height:22px;accent-color:#e30613}button:disabled{opacity:.5;cursor:default}</style></head><body><main>
-<h1>Make your Wrapped from Letterboxd</h1>
-<label class="f">Your name<input id="name" autocomplete="given-name"></label>
-<label class="f">Year<input id="year" type="number" value="2026"></label>
-<label class="f">Your Letterboxd export (the ZIP, or diary.csv)<input id="file" type="file" accept=".zip,.csv"></label>
-<p><small>On letterboxd.com, sign in and open <a href="https://letterboxd.com/data/export/" target="_blank" rel="noopener">letterboxd.com/data/export</a>. The file is read on this device and is not uploaded.</small></p>
-<p id="msg" role="status"></p>
-<h2 id="count" hidden></h2><ul id="films"></ul>
-<h2>TV shows</h2><p><a href="/app/tv.html" id="tvlink">Add TV shows</a></p>
-<p><small>Film posters and details come from TMDB. Your film titles are sent there to look them up. This product uses the TMDB API but is not endorsed or certified by TMDB.</small></p>
-<button type="button" class="main" id="go" disabled>Show my wrap</button>
-</main><script src="/app/app.js"></script></body></html>
+<section data-step="0">
+  <div class="marquee" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Your year in films, played back to you</h1>
+  <p class="lead">Upload your Letterboxd diary and get a story made from what you watched, in colours that are yours alone. It takes about two minutes.</p>
+  <label class="field">What should we call you?<input id="name" autocomplete="given-name" maxlength="24" placeholder="Your first name"></label>
+  <p class="grade">Your colours so far: <b id="grade"></b></p>
+  <label class="field">Which year?<input id="year" type="number" inputmode="numeric" value="2026"></label>
+  <button type="button" class="btn" data-go="1">Start</button>
+  <a class="text" href="/app/wrap.html" id="again" hidden>Watch your last wrap again</a>
+</section>
+
+<section data-step="1" hidden>
+  <h2>Add your Letterboxd diary</h2>
+  <ol class="how"><li>Open <a href="https://letterboxd.com/data/export/" target="_blank" rel="noopener">letterboxd.com/data/export</a> in your browser and sign in. On a phone, turn on “Desktop site” if it does not appear.</li><li>Download the ZIP file.</li><li>Choose it below, without unzipping it.</li></ol>
+  <label class="drop" id="drop"><input id="file" type="file" accept=".zip,.csv" class="sr"><b id="filelabel">Choose your ZIP</b><span>or drop it here. diary.csv works too.</span></label>
+  <p class="note">The file is read on this device and is not uploaded. Film titles are sent to TMDB to find artwork and cast.</p>
+  <p id="found" role="status"></p>
+  <div class="row"><button type="button" class="btn quiet" data-go="0">Back</button><button type="button" class="btn" data-go="2" id="next1" disabled>Next: theatre</button></div>
+</section>
+
+<section data-step="2" hidden>
+  <h2>Which ones did you catch in a theatre?</h2>
+  <p class="lead">Tap a film to mark it. Skip this if you like.</p>
+  <ul id="films"></ul>
+  <div class="row"><button type="button" class="btn quiet" data-go="1">Back</button><button type="button" class="btn" data-go="3">Next: TV shows</button></div>
+</section>
+
+<section data-step="3" hidden>
+  <h2>Any TV shows this year?</h2>
+  <label class="field">Search by name<input id="q" type="search" autocomplete="off" placeholder="The Boys"></label>
+  <p id="tvmsg" role="status"></p>
+  <ul id="results"></ul>
+  <ul id="mine"></ul>
+  <div class="row"><button type="button" class="btn quiet" data-go="2">Back</button><button type="button" class="btn" id="go">Make my wrap</button></div>
+  <p id="msg" role="status"></p>
+  <div class="meter" id="meter" hidden><i></i></div>
+</section>
+<footer>TV data and images from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>). This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+</main>
+<script src="/app/theme.js"></script><script src="/app/app.js"></script></body></html>

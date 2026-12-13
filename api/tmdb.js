@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   if (path === '/search/movie') {
     url.searchParams.set('query', String(query || '').slice(0, 200));
     if (/^\d{4}$/.test(year)) url.searchParams.set('year', year);
-  } else url.searchParams.set('append_to_response', 'credits');
+  } else { url.searchParams.set('append_to_response', 'credits,images'); url.searchParams.set('include_image_language', 'en,ta,hi,te,ml,kn,ko,ja,fr,es,null'); }
   const token = key.startsWith('eyJ');
   if (!token) url.searchParams.set('api_key', key);
   try {
