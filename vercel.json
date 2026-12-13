@@ -1,3 +1,4 @@
 {
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "redirects": [{ "source": "/", "has": [{ "type": "host", "value": "padam-recap.vercel.app" }], "destination": "/app/", "permanent": false }]
 }
