@@ -38,7 +38,7 @@ p{font-size:max(14px,4.3cqw)}
 .stars{color:var(--c1);font-size:6cqw;letter-spacing:.06em}.slide.c1 .stars,.slide.c2 .stars,.slide.c3 .stars{color:inherit}
 .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.actions .btn{padding:12px 18px}
 .slide .btn{align-self:flex-start;user-select:none}.slide .actions .btn{align-self:auto}
-.card{height:66cqh;align-self:center;border-radius:var(--r);box-shadow:0 3cqh 6cqh #0008}
+.card{height:61cqh;margin-top:5cqh;align-self:center;border-radius:var(--r);box-shadow:0 3cqh 6cqh #0008}
 .small{font-size:max(12px,3.2cqw);opacity:.8}.small a{color:inherit}
 .motif{position:absolute;pointer-events:none;width:120cqw;height:120cqw;right:-60cqw;top:-50cqw;opacity:.22;animation:spin 60s linear infinite}
 .slide:nth-of-type(even) .motif{right:auto;left:-70cqw;top:auto;bottom:-70cqw}
