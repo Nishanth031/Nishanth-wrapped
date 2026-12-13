@@ -8,6 +8,9 @@ const byTitle=new Map(); for(const f of F){const x=byTitle.get(f.t)||{...f,n:0,r
 const uniq=[...byTitle.values()], ranked=[...uniq].sort((a,b)=>b.r-a.r||b.n-a.n||(b.th?1:0)-(a.th?1:0)||b.d.localeCompare(a.d));
 const genres=count('g'), top=genres[0]?.[0];
 const theme=Theme.make([D.name.toLowerCase(),year,...uniq.map(f=>f.t).sort()].join('|'),top); Theme.apply(theme);
+// original icons: a broken ring with a plus for "add to story", a drop for colours
+const STORY='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-dasharray="11 3.9"/><path d="M12 8v8M8 12h8"/></svg>';
+const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6.5 8 6.5 11a6.5 6.5 0 1 1-13 0c0-3 2.500-6 6.500-11z"/></svg>';
 document.title=D.name+"'s "+year+' Wrapped';
 
 const frame=(f,cap='')=>`<div class="frame">${f.bd?`<img src="${esc(f.bd)}" alt="${esc(f.t)}">`:`<div class="fallback">${esc(f.t)}</div>`}${cap?`<span class="cap">${cap}</span>`:''}</div>`;
@@ -82,13 +85,13 @@ add('c1',[`<p>If your year had a character, it was</p>`,`<h1>${esc(persona[0])}<
 
 /* 13 share card */
 add('base',[`<canvas class="card" width="1080" height="1920" role="img" aria-label="Summary of ${esc(D.name)}'s ${year}"></canvas>`,
-  `<div class="actions"><button type="button" class="btn" data-share>Share</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">Edit</a></div>`,
+  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">Edit</a></div>`,
   `<p class="small" role="status">Made with a template by <a href="https://github.com/Nishanth031" target="_blank" rel="noopener">Nishanth</a> (<a href="https://instagram.com/nnishh.au" target="_blank" rel="noopener">@nnishh.au</a>). TV data: TVmaze (CC BY-SA). Film data: TMDB, which does not endorse or certify this site.</p>`],{ms:0,enter:drawCard});
 
 /* the summary picture, drawn on a canvas so it can be shared */
 const image=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 async function drawCard(node){
-  const c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.vars, fam=v['--display'];
+  const c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.now, fam=v['--display'];
   const [img]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('700 40px Figtree')]);
   const fit=(t,y,size,w=920,font=fam,colour=v['--ink'],left=80)=>{x.fillStyle=colour;do{x.font=`800 ${size}px ${font}`;size-=2}while(x.measureText(t).width>w&&size>22);x.fillText(t,left,y,w)};
   const posters=(await Promise.all(ranked.slice(0,5).map(f=>image(f.p)))).map((i,k)=>({i,f:ranked[k]}));
@@ -96,7 +99,7 @@ async function drawCard(node){
   const swirl=x.createConicGradient(.6,760,520);[v['--c1'],v['--c2'],v['--c3'],v['--c1'],v['--c2'],v['--c1']].forEach((col,k)=>swirl.addColorStop(k/5,col));
   x.fillStyle=swirl;x.fillRect(0,0,1080,1920);
   x.strokeStyle=v['--bg'];x.globalAlpha=.16;x.lineWidth=46;for(let r=120;r<1500;r+=150){x.beginPath();for(let q=0;q<=6.4;q+=.1){const d=r+34*Math.sin(q*3+r/90);x.lineTo(760+d*Math.cos(q),520+d*Math.sin(q))}x.stroke()}x.globalAlpha=1;
-  fit(D.name,170,130,920,fam,v['--on']);fit(`${year} in films`,255,62,920,fam,v['--on']);
+  x.fillStyle=v['--bg'];x.beginPath();x.roundRect(40,40,1000,250,44);x.fill();fit(D.name,170,120,920);fit(`${year} in films`,250,56,920);
   // scattered collage, number one on top
   const spots=[[540,610,400,-3],[235,520,270,-11],[850,540,270,10],[200,880,240,7],[880,890,240,-8]];
   posters.map((p,k)=>({...p,at:spots[k]})).reverse().forEach(({i,f,at:[cx,cy,w,a]})=>{const h=w*1.5;x.save();x.translate(cx,cy);x.rotate(a*Math.PI/180);
@@ -107,22 +110,49 @@ async function drawCard(node){
   const stats=[['Watches',String(F.length)],['Theatre',String(th.length)],['Hours',mins?String(Math.round(mins/60)):'-'],['Shows',String(series.length)]];
   stats.forEach(([a,b],i)=>{const left=80+i*240;fit(b,1380,92,210,fam,v['--ink'],left);fit(a,1430,32,210,'Figtree',v['--ink'],left)});
   [['Top genre',top],['Top hero',count('hero')[0]?.[0]],['Top director',count('director')[0]?.[0]]].filter(r=>r[1]).forEach(([a,b],i)=>{fit(a,1515+i*100,28,920,'Figtree');fit(b,1565+i*100,48)});
-  x.fillStyle=v['--c1'];x.beginPath();x.roundRect(64,1780,952,76,38);x.fill();fit(`${persona[0]}  /  ${theme.name}`,1832,36,870,fam,v['--on'],104);
+  x.fillStyle=v['--c1'];x.beginPath();x.roundRect(64,1780,952,76,38);x.fill();fit(`${persona[0]}  /  ${theme.name}`,1832,36,870,fam,v['--on1'],104);
+  prepare(c);
 }
-async function share(node){
-  const c=node.querySelector('canvas'), note=node.querySelector('[role=status]');
+// any other slide becomes its own story picture: heading, wide artwork, a line of text
+async function drawSlide(n){
+  const v=theme.now, c=document.createElement('canvas'); c.width=1080;c.height=1920; const x=c.getContext('2d'), fam=v['--display'];
+  const tone=['c1','c2','c3'].find(t=>n.classList.contains(t)), bg=tone?v['--'+tone]:v['--bg'], ink=tone?v['--on'+tone[1]]:v['--ink'];
+  await Promise.all([document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
+  const imgs=(await Promise.all([...n.querySelectorAll('.frame img')].slice(0,3).map(i=>image(i.src)))).filter(Boolean);
+  x.fillStyle=bg;x.fillRect(0,0,1080,1920);
+  x.fillStyle=ink;x.globalAlpha=.1;for(let r=900;r>80;r-=130){x.beginPath();x.arc(1010,200,r,0,7);x.lineWidth=52;x.strokeStyle=ink;x.stroke()}x.globalAlpha=1;
+  const wrap=(text,size,font,y,lines)=>{x.font=`${size}px ${font}`;x.fillStyle=ink;let line='',k=0;
+    for(const w of text.split(/\s+/)){if(line&&x.measureText(line+' '+w).width>920){x.fillText(line,80,y,920);y+=size*1.12;line=w;if(++k===lines-1)break}else line=line?line+' '+w:w}
+    x.fillText(line,80,y,920);return y+size*1.12};
+  const title=n.querySelector('h1,h2,.big'), lines=[...n.querySelectorAll('p:not(.small):not(.verdict),.ranks li span:first-child')].map(e=>e.textContent).filter(Boolean);
+  const first=n.querySelector(':scope>p:not(.small):not(.verdict)'), kick=first&&title&&first.compareDocumentPosition(title)&4?first.textContent:'';
+  if(kick){wrap(kick,42,'Figtree',170,1);const k=lines.indexOf(kick);if(k>=0)lines.splice(k,1)}
+  let y=wrap(n.querySelector('.big')?title.dataset.count+' watches':title?.textContent||'',96,`${fam}`,300,4)+20;
+  for(const i of imgs){const h=imgs.length>2?380:518,w=h*16/9,left=(1080-Math.min(w,920))/2,wid=Math.min(w,920),hei=wid*9/16;
+    x.save();x.beginPath();x.roundRect(left,y,wid,hei,parseInt(v['--r'])*2);x.clip();const sw=Math.min(i.width,i.height*16/9),sh=sw*9/16;
+    x.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,left,y,wid,hei);x.restore();y+=hei+28}
+  y+=40;for(const t of lines.slice(0,4)){if(y>1750)break;y=wrap(t,42,'Figtree',y,3)+14}
+  wrap(`${D.name}, ${year} in films`,36,'Figtree',1860,1);
+  return c;
+}
+// the picture is made ahead of time, because sharing has to start straight from the tap
+let ready=null;
+function prepare(c){const here=at;c.toBlob(b=>{if(b&&here===at)ready=new File([b],`wrapped-${year}-${here+1}.png`,{type:'image/png'})},'image/png')}
+const toast=text=>{const t=document.querySelector('.toast');t.textContent=text;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent='',4000)};
+async function share(){
+  if(!ready){toast('Still making the picture. Tap again in a second.');return}
   try{
-    const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error()),'image/png'));
-    const file=new File([blob],`wrapped-${year}.png`,{type:'image/png'});
-    if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
-    note.textContent='Picture saved. Add it to your Instagram story from your gallery.';
-  }catch(e){if(e.name!=='AbortError')note.textContent='Could not make the picture. Take a screenshot instead.'}
+    if(navigator.canShare?.({files:[ready]})){await navigator.share({files:[ready]});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(ready);a.download=ready.name;a.click();
+    toast('Picture saved. Add it to your story from your gallery.');
+  }catch(e){if(e.name!=='AbortError')toast('Could not share. Take a screenshot instead.')}
 }
+function later(n){ready=null;const here=at;clearTimeout(later.t);later.t=setTimeout(async()=>{if(here!==at||n.querySelector('canvas'))return;try{const c=await drawSlide(n);if(here===at)prepare(c)}catch{}},900)}
 
 /* player: tap right or left, hold to pause, swipe, arrows and space */
 const stage=document.getElementById('stage'), segs=stage.querySelector('.segs');
 segs.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
+stage.insertAdjacentHTML('beforeend',`<div class="tools"><button type="button" data-colours aria-label="Change colours">${DROP}</button><button type="button" data-share aria-label="Add to story">${STORY}</button></div><p class="toast" role="status"></p>`);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let at=0,node,t=0,last=performance.now(),held=false;
 function go(i){
@@ -136,7 +166,7 @@ function go(i){
   [...segs.children].forEach((e,k)=>e.firstChild.style.transform=`scaleX(${k<i?1:0})`);
   const n=node.querySelector('[data-count]');
   if(n){const end=+n.dataset.count,t0=performance.now();const up=now=>{const k=still?1:Math.min(1,(now-t0)/1400);n.textContent=Math.round(end*(1-(1-k)**3));if(k<1)requestAnimationFrame(up)};requestAnimationFrame(up)}
-  s.enter?.(node);
+  s.enter?.(node); later(node);
 }
 function tick(now){
   const s=slides[at], dt=now-last; last=now;
@@ -154,7 +184,8 @@ function guess(b){
   node.querySelector('.verdict').textContent=b.dataset.guess==='1'?'You know yourself well.':'Not quite. Here is the real one.';
   const here=at; setTimeout(()=>{if(at===here)go(here+1)},1800);
 }
-stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.guess!==undefined){guess(b);return}if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share(node)};
+stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.guess!==undefined){guess(b);return}if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share();
+  else if(b.dataset.colours!==undefined){held=true;Theme.panel(theme,()=>{const n=node.querySelector('canvas')?slides[at].enter(node):later(node)}).addEventListener('close',()=>held=false)}};
 addEventListener('keydown',e=>{if(e.target.closest('a,button')&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   if(e.key==='ArrowRight')go(at+1);else if(e.key==='ArrowLeft')go(at-1);else if(e.key===' '){e.preventDefault();held=!held}});
 go(0); requestAnimationFrame(tick);

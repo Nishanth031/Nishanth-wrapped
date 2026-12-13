@@ -38,7 +38,8 @@ function csv(text){
   return body.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
 }
 const films=()=>st.all.filter(f=>f.d.startsWith(st.year+'-'));
-const recolour=()=>{const t=Theme.make((st.name||'you').toLowerCase()+st.year);Theme.apply(t);$('grade').textContent=t.name};
+const recolour=()=>{const t=Theme.make((st.name||'you').toLowerCase()+st.year);Theme.apply(t);$('grade').textContent=t.name;return t};
+$('colours').onclick=()=>Theme.panel(recolour());
 
 /* steps */
 function show(n){

@@ -17,6 +17,30 @@ const Theme=(()=>{
       '--display':`'${font[0]}'`,'--track':font[1],'--scale':font[2],'--r':radius+'px'};
     return {vars,motif,ground,name:pick(WORDS[0])+' '+pick(WORDS[1])};
   }
-  function apply(t){const s=document.documentElement;for(const k in t.vars)s.style.setProperty(k,t.vars[k]);s.dataset.motif=t.motif;s.dataset.ground=t.ground}
-  return {make,apply};
+  // a person's own colour choices sit on top of their generated theme
+  const KEYS=[['--bg','Background'],['--c1','Main colour'],['--c2','Second colour'],['--c3','Third colour']];
+  const look=()=>{try{return JSON.parse(localStorage.getItem('wrapLook'))||{}}catch{return {}}};
+  const keep=o=>{try{localStorage.setItem('wrapLook',JSON.stringify(o))}catch{}};
+  const hex=colour=>{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.fillStyle=colour;x.fillRect(0,0,1,1);return '#'+[...x.getImageData(0,0,1,1).data].slice(0,3).map(n=>n.toString(16).padStart(2,'0')).join('')};
+  const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+  const readable=h=>lum(h)>.18?'#0d0d10':'#ffffff'; // whichever text colour contrasts more
+  function apply(t){
+    const v={...t.vars,...look()}, s=document.documentElement;
+    v['--ink']=readable(hex(v['--bg'])); for(const n of [1,2,3])v['--on'+n]=readable(hex(v['--c'+n])); v['--on']=v['--on1'];
+    for(const k in v)s.style.setProperty(k,v[k]); s.dataset.motif=t.motif; s.dataset.ground=t.ground; t.now=v; return v;
+  }
+  function panel(t,changed){
+    const d=document.createElement('dialog'); d.className='colours';
+    d.innerHTML='<h2>Your colours</h2><div class="picks">'+KEYS.map(([k,n])=>`<label><input type="color" data-k="${k}">${n}</label>`).join('')+'</div><button type="button" data-a="shuffle">Shuffle colours</button><button type="button" data-a="reset">Back to my own</button><button type="button" data-a="done" class="main">Done</button>';
+    const fill=()=>d.querySelectorAll('input').forEach(i=>i.value=hex(t.now[i.dataset.k]));
+    const update=o=>{keep(o);apply(t);changed?.()};
+    d.oninput=e=>update({...look(),[e.target.dataset.k]:e.target.value});
+    d.onclick=e=>{const a=e.target.dataset?.a;if(a==='done')d.close();
+      else if(a==='reset'){update({});fill()}
+      else if(a==='shuffle'){const r=make(String(Math.random()));update(Object.fromEntries(KEYS.map(([k])=>[k,hex(r.vars[k])])));fill()}};
+    d.addEventListener('close',()=>d.remove());
+    for(const ev of ['pointerdown','pointerup','keydown'])d.addEventListener(ev,e=>e.stopPropagation());
+    document.body.append(d); fill(); d.showModal(); return d;
+  }
+  return {make,apply,panel};
 })();
