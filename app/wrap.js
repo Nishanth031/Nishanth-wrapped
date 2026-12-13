@@ -3,7 +3,7 @@ let D; try{D=JSON.parse(localStorage.getItem('wrapData'))}catch{}
 if(!D?.films?.length){location.replace('/app/');return}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const F=D.films, series=D.series||[], year=D.year, plural=(n,w,ws)=>n+' '+(n===1?w:ws||w+'s');
-const count=k=>Object.entries(F.reduce((o,f)=>(f[k]&&(o[f[k]]=(o[f[k]]||0)+1),o),{})).sort((a,b)=>b[1]-a[1]);
+const count=k=>{const stars=n=>F.reduce((t,f)=>t+(f[k]===n?f.r||0:0),0);return Object.entries(F.reduce((o,f)=>(f[k]&&(o[f[k]]=(o[f[k]]||0)+1),o),{})).sort((a,b)=>b[1]-a[1]||stars(b[0])-stars(a[0]))};
 const byTitle=new Map(); for(const f of F){const x=byTitle.get(f.t)||{...f,n:0,r:0};x.n++;x.r=Math.max(x.r,f.r||0);x.th=x.th||f.th;x.d=f.d;byTitle.set(f.t,x)}
 const uniq=[...byTitle.values()], ranked=[...uniq].sort((a,b)=>b.r-a.r||b.n-a.n||(b.th?1:0)-(a.th?1:0)||b.d.localeCompare(a.d));
 const genres=count('g'), top=genres[0]?.[0];
@@ -116,18 +116,19 @@ async function drawCard(node){
   const glow=(img,cx,cy,r)=>{x.save();x.globalAlpha=.34;x.drawImage(img,cx-r,cy-r,r*2,r*2);x.restore()};
   // three numbers at most, and never a zero
   const stats=[[F.length===1?'watch':'watches',F.length],['hours',Math.round(mins/60)],['in theatres',th.length],[series.length===1?'show':'shows',series.length]].filter(s=>s[1]>0).slice(0,3);
+  const people=[['Top director','director'],['Top actor','hero'],['Top actress','heroine']].map(([label,k])=>[label,count(k)[0]?.[0]]).filter(p=>p[1]);
   const paint=t=>{
     x.fillStyle=v['--bg'];x.fillRect(0,0,1080,1920);const a=t/1900;
     glow(first,840+170*Math.sin(a),360+150*Math.cos(a*.8),760);glow(two,200+180*Math.cos(a*.7),1560+160*Math.sin(a*.9),820);
-    show(ease(t,100),()=>fit(D.name,370,120));show(ease(t,300),()=>soft(`${year} in films`,440,48));
+    show(ease(t,100),()=>fit(D.name,350,110));show(ease(t,300),()=>soft(`${year} in films`,415,46));
     // one picture, the film of the year, opening up and slowly drawing closer
-    show(ease(t,600,1100),()=>{const open=ease(t,600,1100);x.beginPath();x.roundRect(540-460*open,540,920*open,518,28);x.clip();
-      if(!wide){x.fillStyle=v['--c1'];x.fillRect(80,540,920,518);return}
+    show(ease(t,600,1100),()=>{const open=ease(t,600,1100);x.beginPath();x.roundRect(540-460*open,470,920*open,518,28);x.clip();
+      if(!wide){x.fillStyle=v['--c1'];x.fillRect(80,470,920,518);return}
       const zoom=1+.08*Math.min(1,t/CLIP), sw=Math.min(wide.width,wide.height*16/9)/zoom, sh=sw*9/16;
-      x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,540,920,518)});
-    show(ease(t,1500),()=>soft('Film of the year',1140,36));show(ease(t,1650),()=>fit(one.t,1225,76));
-    stats.forEach(([name,n],i)=>{const from=2200+i*200,left=80+i*320;show(ease(t,from),()=>{fit(String(Math.round(n*ease(t,from,1200))),1440,112,left,280);soft(name,1495,36,left,280)})});
-    show(ease(t,3600),()=>fit(persona[0],1640,44));
+      x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,470,920,518)});
+    show(ease(t,1500),()=>soft('Film of the year',1060,36));show(ease(t,1650),()=>fit(one.t,1135,70));
+    stats.forEach(([name,n],i)=>{const from=2200+i*200,left=80+i*320;show(ease(t,from),()=>{fit(String(Math.round(n*ease(t,from,1200))),1285,96,left,280);soft(name,1333,34,left,280)})});
+    people.forEach(([label,name],i)=>{const y=1450+i*90;show(ease(t,3300+i*300),()=>{soft(label,y,34,80,270);fit(name,y,52,370,630)})});
   };
   const alive=()=>id===run&&here===at&&c.isConnected;
   const still_picture=()=>{paint(CLIP);prepare(c);label('Add to story')};
