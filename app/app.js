@@ -61,7 +61,15 @@ $('file').onchange=async()=>{
   }catch(e){$('msg').textContent=e.message}
 };
 
+// true when the site has its own key (see api/tmdb.js)
+const shared=fetch('/api/tmdb').then(r=>r.ok?r.json():null).then(j=>!!j?.ready).catch(()=>false);
+shared.then(ok=>{if(ok)$('own').hidden=true});
 async function tmdb(path,params={}){
+  if(await shared){
+    const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}));
+    if(!r.ok)throw new Error('TMDB did not answer. Wait a minute and try again.');
+    return r.json();
+  }
   const k=st.key, token=k.startsWith('eyJ'), url=new URL('https://api.themoviedb.org/3'+path);
   Object.entries(token?params:{...params,api_key:k}).forEach(([a,b])=>url.searchParams.set(a,b));
   const r=await fetch(url,token?{headers:{Authorization:'Bearer '+k}}:{});
@@ -83,7 +91,7 @@ $('go').onclick=async()=>{
   const list=films(), out=list.map(({y,...f})=>f);
   $('go').disabled=true;
   try{
-    if(st.key){
+    if(await shared||st.key){
       const found=new Map(), todo=[...new Map(list.map(f=>[f.t+f.y,f])).values()]; let done=0, next=0;
       await Promise.all(Array.from({length:4},async()=>{while(next<todo.length){const f=todo[next++];
         found.set(f.t+f.y,await details(f)); $('msg').textContent=`Looking up films: ${++done} of ${todo.length}`}}));
