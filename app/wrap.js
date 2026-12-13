@@ -94,49 +94,44 @@ add('c3',[`<h2>Credits</h2>`,`<p>Made with a template by <a href="https://github
 
 /* the summary picture, drawn on a canvas so it can be shared */
 const image=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+// Instagram lays its own buttons over the top and bottom of a story, so words and artwork stay between y=250 and y=1660
 async function drawCard(node){
   const c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.now, fam=v['--display'];
-  const [img]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('700 40px Figtree')]);
-  const fit=(t,y,size,w=920,font=fam,colour=v['--ink'],left=80)=>{x.fillStyle=colour;do{x.font=`800 ${size}px ${font}`;size-=2}while(x.measureText(t).width>w&&size>22);x.fillText(t,left,y,w)};
-  const posters=(await Promise.all(ranked.slice(0,5).map(f=>image(f.p)))).map((i,k)=>({i,f:ranked[k]}));
-  // swirling gradient in the person's colours
-  const swirl=x.createConicGradient(.6,760,520);[v['--c1'],v['--c2'],v['--c3'],v['--c1'],v['--c2'],v['--c1']].forEach((col,k)=>swirl.addColorStop(k/5,col));
-  x.fillStyle=swirl;x.fillRect(0,0,1080,1920);
-  x.strokeStyle=v['--bg'];x.globalAlpha=.16;x.lineWidth=46;for(let r=120;r<1500;r+=150){x.beginPath();for(let q=0;q<=6.4;q+=.1){const d=r+34*Math.sin(q*3+r/90);x.lineTo(760+d*Math.cos(q),520+d*Math.sin(q))}x.stroke()}x.globalAlpha=1;
-  x.fillStyle=v['--bg'];x.beginPath();x.roundRect(40,40,1000,250,44);x.fill();fit(D.name,170,120,920);fit(`${year} in films`,250,56,920);
-  // scattered collage, number one on top
-  const spots=[[540,610,400,-3],[235,520,270,-11],[850,540,270,10],[200,880,240,7],[880,890,240,-8]];
-  posters.map((p,k)=>({...p,at:spots[k]})).reverse().forEach(({i,f,at:[cx,cy,w,a]})=>{const h=w*1.5;x.save();x.translate(cx,cy);x.rotate(a*Math.PI/180);
-    x.shadowColor='#0008';x.shadowBlur=40;x.shadowOffsetY=18;x.fillStyle=v['--bg'];x.fillRect(-w/2-10,-h/2-10,w+20,h+20);x.shadowColor='transparent';
-    if(i)x.drawImage(i,-w/2,-h/2,w,h);else{x.textAlign='center';fit(f.t,0,44,w-24,fam,v['--ink'],0)}x.restore()});
-  x.fillStyle=v['--bg'];x.beginPath();x.roundRect(40,1085,1000,795,44);x.fill();
-  fit('Film of the year',1160,32,920,'Figtree');fit(one.t,1235,72);
-  const stats=[['Watches',String(F.length)],['Theatre',String(th.length)],['Hours',mins?String(Math.round(mins/60)):'-'],['Shows',String(series.length)]];
-  stats.forEach(([a,b],i)=>{const left=80+i*240;fit(b,1380,92,210,fam,v['--ink'],left);fit(a,1430,32,210,'Figtree',v['--ink'],left)});
-  [['Top genre',top],['Top hero',count('hero')[0]?.[0]],['Top director',count('director')[0]?.[0]]].filter(r=>r[1]).forEach(([a,b],i)=>{fit(a,1515+i*100,28,920,'Figtree');fit(b,1565+i*100,48)});
-  x.fillStyle=v['--c1'];x.beginPath();x.roundRect(64,1780,952,76,38);x.fill();fit(`${persona[0]}  /  ${theme.name}`,1832,36,870,fam,v['--on1'],104);
+  const [wide]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
+  const fit=(t,y,size,left=80,w=920,font=fam,weight=800)=>{do{x.font=`${weight} ${size}px ${font}`;size-=2}while(x.measureText(t).width>w&&size>24);x.fillText(t,left,y,w)};
+  const soft=(t,y,size,left,w)=>{x.globalAlpha=.7;fit(t,y,size,left,w,'Figtree',500);x.globalAlpha=1};
+  x.fillStyle=v['--bg'];x.fillRect(0,0,1080,1920);x.fillStyle=v['--ink'];
+  fit(D.name,370,120);soft(`${year} in films`,440,48);
+  // one picture: the film of the year
+  if(wide){x.save();x.beginPath();x.roundRect(80,540,920,518,28);x.clip();const sw=Math.min(wide.width,wide.height*16/9),sh=sw*9/16;
+    x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,540,920,518);x.restore()}
+  else{x.fillStyle=v['--c1'];x.beginPath();x.roundRect(80,540,920,518,28);x.fill();x.fillStyle=v['--ink']}
+  soft('Film of the year',1140,36);fit(one.t,1225,76);
+  // three numbers at most, and never a zero
+  [[F.length===1?'watch':'watches',F.length],['hours',Math.round(mins/60)],['in theatres',th.length],[series.length===1?'show':'shows',series.length]].filter(s=>s[1]>0).slice(0,3)
+    .forEach(([label,n],i)=>{const left=80+i*320;fit(String(n),1440,112,left,280);soft(label,1495,36,left,280)});
+  fit(persona[0],1640,44);
   prepare(c);
 }
-// any other slide becomes its own story picture: heading, wide artwork, a line of text
+// any other slide becomes its own story picture: heading, one wide picture, a little text
 async function drawSlide(n){
   const v=theme.now, c=document.createElement('canvas'); c.width=1080;c.height=1920; const x=c.getContext('2d'), fam=v['--display'];
   const tone=['c1','c2','c3'].find(t=>n.classList.contains(t)), bg=tone?v['--'+tone]:v['--bg'], ink=tone?v['--on'+tone[1]]:v['--ink'];
   await Promise.all([document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
-  const imgs=(await Promise.all([...n.querySelectorAll('.frame img')].slice(0,3).map(i=>image(i.src)))).filter(Boolean);
-  x.fillStyle=bg;x.fillRect(0,0,1080,1920);
-  x.fillStyle=ink;x.globalAlpha=.1;for(let r=900;r>80;r-=130){x.beginPath();x.arc(1010,200,r,0,7);x.lineWidth=52;x.strokeStyle=ink;x.stroke()}x.globalAlpha=1;
-  const wrap=(text,size,font,y,lines)=>{x.font=`${size}px ${font}`;x.fillStyle=ink;let line='',k=0;
-    for(const w of text.split(/\s+/)){if(line&&x.measureText(line+' '+w).width>920){x.fillText(line,80,y,920);y+=size*1.12;line=w;if(++k===lines-1)break}else line=line?line+' '+w:w}
-    x.fillText(line,80,y,920);return y+size*1.12};
-  const title=n.querySelector('h1,h2,.big'), lines=[...n.querySelectorAll('p:not(.small):not(.verdict),.ranks li span:first-child')].map(e=>e.textContent).filter(Boolean);
-  const first=n.querySelector(':scope>p:not(.small):not(.verdict)'), kick=first&&title&&first.compareDocumentPosition(title)&4?first.textContent:'';
-  if(kick){wrap(kick,42,'Figtree',170,1);const k=lines.indexOf(kick);if(k>=0)lines.splice(k,1)}
-  let y=wrap(n.querySelector('.big')?title.dataset.count+' watches':title?.textContent||'',96,`${fam}`,300,4)+20;
-  for(const i of imgs){const h=imgs.length>2?380:518,w=h*16/9,left=(1080-Math.min(w,920))/2,wid=Math.min(w,920),hei=wid*9/16;
-    x.save();x.beginPath();x.roundRect(left,y,wid,hei,parseInt(v['--r'])*2);x.clip();const sw=Math.min(i.width,i.height*16/9),sh=sw*9/16;
-    x.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,left,y,wid,hei);x.restore();y+=hei+28}
-  y+=40;for(const t of lines.slice(0,4)){if(y>1750)break;y=wrap(t,42,'Figtree',y,3)+14}
-  wrap(`${D.name}, ${year} in films`,36,'Figtree',1860,1);
+  const art=n.querySelector('.frame img'), img=art?await image(art.src):null;
+  x.fillStyle=bg;x.fillRect(0,0,1080,1920);x.fillStyle=ink;
+  const wrap=(text,size,font,y,lines)=>{x.font=`${size}px ${font}`;let line='',k=0;
+    for(const w of text.split(/\s+/)){if(line&&x.measureText(line+' '+w).width>920){x.fillText(line,80,y,920);y+=size*1.15;line=w;if(++k===lines-1)break}else line=line?line+' '+w:w}
+    x.fillText(line,80,y,920);return y+size*1.15};
+  const title=n.querySelector('h1,h2,.big'), ranks=[...n.querySelectorAll('.ranks li span:first-child')];
+  const first=n.querySelector(':scope>p:not(.small):not(.verdict)'), kick=first&&title&&first.compareDocumentPosition(title)&4?first:null;
+  const lines=(ranks.length?ranks.slice(0,5):[...n.querySelectorAll('p:not(.small):not(.verdict)')].filter(e=>e!==kick).slice(0,1)).map(e=>e.textContent).filter(Boolean);
+  if(kick)wrap(kick.textContent,44,'Figtree',330,1);
+  let y=wrap(n.querySelector('.big')?title.dataset.count+' watches':title?.textContent||'',96,fam,460,3)+40;
+  if(img){const sw=Math.min(img.width,img.height*16/9),sh=sw*9/16;x.save();x.beginPath();x.roundRect(80,y,920,518,28);x.clip();
+    x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,80,y,920,518);x.restore();y+=518}
+  y+=90;for(const t of lines){if(y>1540)break;y=wrap(t,44,'Figtree',y,3)+16}
+  x.globalAlpha=.7;wrap(`${D.name}, ${year} in films`,36,'Figtree',1640,1);
   return c;
 }
 // the picture is made ahead of time, because sharing has to start straight from the tap
