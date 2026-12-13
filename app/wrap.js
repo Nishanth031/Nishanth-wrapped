@@ -16,7 +16,7 @@ const theme=Theme.make([D.name.toLowerCase(),year,...uniq.map(f=>f.t).sort()].jo
 // original icons: a broken ring with a plus for "add to story", a drop for colours
 const STORY='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-dasharray="11 3.9"/><path d="M12 8v8M8 12h8"/></svg>';
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6.5 8 6.5 11a6.5 6.5 0 1 1-13 0c0-3 2.500-6 6.500-11z"/></svg>';
-document.title=D.name+"'s "+year+' Wrapped';
+document.title=D.name+"'s "+year+' Padam Recap';
 
 const frame=(f,cap='')=>`<div class="frame">${f.bd?`<img src="${esc(f.bd)}" alt="${esc(f.t)}">`:`<div class="fallback">${esc(f.t)}</div>`}${cap?`<span class="cap">${cap}</span>`:''}</div>`;
 const starText=r=>'★'.repeat(Math.floor(r))+(r%1?'½':'');
@@ -210,14 +210,14 @@ const makeLink=async()=>{let look=theirs;if(!visiting){try{look=JSON.parse(local
 async function send(){
   try{if(!link)await makeLink()}catch{toast('Could not make the link. Update your browser and try again.');return}
   const d=document.createElement('dialog');d.className='colours sendbox';
-  d.innerHTML=`<h2>Share your Wrapped</h2><p>Send this link to a friend. It opens your wrap.</p><input readonly aria-label="Your link"><button type="button" data-a="copy" class="main">Copy link</button>${navigator.share?'<button type="button" data-a="apps">Share with an app</button>':''}<button type="button" data-a="done">Done</button>`;
+  d.innerHTML=`<h2>Share your Padam Recap</h2><p>Send this link to a friend. It opens your wrap.</p><input readonly aria-label="Your link"><button type="button" data-a="copy" class="main">Copy link</button>${navigator.share?'<button type="button" data-a="apps">Share with an app</button>':''}<button type="button" data-a="done">Done</button>`;
   const box=d.querySelector('input');box.value=link;box.onfocus=()=>box.select();
   d.onclick=async e=>{const b=e.target.closest('button'),a=b?.dataset.a;
     if(a==='done')d.close();
     else if(a==='copy'){let ok=true;
       try{await navigator.clipboard.writeText(link)}catch{box.focus();box.select();ok=document.execCommand('copy')}
       b.textContent=ok?'Link copied':'Press Ctrl+C to copy'}
-    else if(a==='apps'){try{await navigator.share({title:D.name+"'s "+year+' Wrapped',url:link})}
+    else if(a==='apps'){try{await navigator.share({title:D.name+"'s "+year+' Padam Recap',url:link})}
       catch(err){if(err.name!=='AbortError')b.textContent='That did not work. Use Copy link'}}};
   d.addEventListener('close',()=>{d.remove();held=false});
   for(const ev of ['pointerdown','pointerup','keydown'])d.addEventListener(ev,e=>e.stopPropagation());
