@@ -1,27 +1,37 @@
-# Nishanth's 2026 Wrapped
+# Padam Recap
 
-My year in films and series as tap-through stories: 36 film watches, 14 theatre visits, 13 five-star films, top heroes, heroines, directors and studios.
+Your year in films and series, as tap-through stories. Upload your Letterboxd diary and get your own recap.
 
-**Live site:** https://nishanth-wrapped.vercel.app
+**Make yours:** https://padam-recap.vercel.app
 
-**Make yours in the browser:** https://nishanth-wrapped.vercel.app/app/
+**My 2026 Wrapped:** https://nishanth-wrapped.vercel.app (36 film watches, 14 theatre visits and 13 five-star films)
 
 The code is open source. Use it to make your own.
 
-## The web app
+## How to use it
 
-No sign-up, no API key and no coding for visitors.
+Free, with nothing to install. You need a Letterboxd account, but the app needs no sign-up or API key.
 
-1. Download your data from [letterboxd.com/data/export](https://letterboxd.com/data/export/) and choose the ZIP in the app.
-2. Tick the films you saw in a theatre.
-3. Add any TV shows, rate them and mark whether you are still watching.
-4. Press **Make my wrap**.
+1. Open [padam-recap.vercel.app](https://padam-recap.vercel.app), type your name, pick the year and press **Start**.
+2. Open [letterboxd.com/data/export](https://letterboxd.com/data/export/) **in your browser** and sign in. If the Letterboxd app opens instead, press **copy the link** in Padam Recap and paste it into your browser. On a phone, turn on **Desktop site** if the export does not appear.
+3. Download the ZIP and choose it in Padam Recap, without unzipping it.
+4. Tap the films you saw in a theatre.
+5. Add any TV shows, rate them, mark whether you are still watching, and press **Make my wrap**.
+6. To send it to friends, press **Share**, then **Copy link**.
 
-You get animated stories in a colour theme of your own (you can change it), landscape film artwork, a guess-your-film-of-the-year question, and a summary card that shares to your story as a short video where the browser supports it.
+You get animated stories in a colour theme of your own (you can change it), landscape film artwork, your favourite actors and directors, a guess-your-film-of-the-year question, and a summary card that shares to your story as a short video where the browser supports it.
 
-Your export file is read on your device and is not uploaded. Film titles are sent to TMDB to find artwork and cast, and TV searches go to TVmaze.
+## Sharing and privacy
 
-To host your own copy, deploy this repository on Vercel, add a free [TMDB API key](https://developer.themoviedb.org/docs/getting-started) as the environment variable `TMDB_KEY`, and redeploy. The app is then at `/app/`.
+- Your export file is read on your device and the file itself is not uploaded. Film titles are sent to TMDB to find artwork and cast, and TV searches go to TVmaze.
+- A share link carries your name and watch list inside the link, so anyone who has it can see your recap.
+- Some chat apps cut long messages. If a friend sees "This link is incomplete", send the link another way, such as email or a note.
+
+## Host your own copy
+
+Deploy this repository on Vercel, add a free [TMDB API key](https://developer.themoviedb.org/docs/getting-started) as the environment variable `TMDB_KEY`, and redeploy. The app is then at `/app/`.
+
+`vercel.json` sends the front page of `padam-recap.vercel.app` to the app. Change that host name to your own address if you want the same.
 
 ## Or build a page by hand with AI (free plans are enough)
 
@@ -75,7 +85,9 @@ Anyone with the link can see the page, so leave out anything you would not want 
 |---|---|
 | `index.html` | The finished page |
 | `app/` | The web app |
+| `app/link.js` | Packs a recap into a short share link |
 | `api/tmdb.js` | Looks films up on TMDB using the site owner's key |
+| `vercel.json` | Server region and the front-page redirect |
 | `img/` | Posters |
 | `share/` | One 1080x1920 picture per screen, used by **Share this story** |
 | `build/share_images.py` | Re-renders `share/` |
