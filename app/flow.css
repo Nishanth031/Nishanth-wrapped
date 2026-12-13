@@ -57,3 +57,4 @@ ul{grid-template-columns:minmax(0,1fr)}
 #films li{display:flex;gap:6px}#films li>button:first-child{flex:1;min-width:0}
 #films button.out{width:46px;flex:none;justify-content:center}
 #mine .ctl>.del{justify-self:start}
+.nod{font-size:13px;opacity:.65;margin:-6px 0 14px}
