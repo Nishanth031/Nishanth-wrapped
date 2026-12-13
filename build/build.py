@@ -14,7 +14,7 @@ W=[*F, 'scene','endgame','bnd','mankatha']
 assert len(W)==36
 G={g:sum(F[k][2]==g for k in W) for g in 'ADRS'}; print(G)
 five={g:sum(v[1]==5 and v[2]==g for v in F.values()) for g in 'ADRS'}; print(five,sum(five.values()))
-def P(k,cls=''): return f'<img class="p {cls}" src="img/{k}.jpg" alt="{F[k][0]} poster" loading="lazy">'
+def P(k,cls=''): return f'<img class="p {cls}" src="img/{k}.jpg" alt="{F[k][0]} poster">'
 
 # hero | heroine | director | studio
 C="""scene|Suriya|Nazriya Nazim|Jithu Madhavan|Zhagaram Studios
@@ -60,7 +60,7 @@ def card(k,cap): return f'<figure>{P(k)}<figcaption>{cap}</figcaption></figure>'
 def sec(id,bg,body,cls=''): return f'<section id="{id}" class="{bg} {cls}"><div class="in">{body}</div></section>\n'
 S=''
 wall=''.join(f'<div class="row r{i}"><div>'+''.join(P(k) for k in ks*2)+'</div></div>' for i,ks in enumerate([['scene','eternal','master','bnd','dude','sirai','jailer2','obsession'],['endgame','tenthings','mankatha','slumdog','dc','thaai','marty','loseaguy']]))
-S+=sec('start','red',f'<h1>Nishanth,<br>this was<br>your 2026</h1><p class="lead">A year in films and series, told back to you.</p><a class="btn" href="#count">Open your wrap</a></div><div class="wall" aria-hidden="true">{wall}</div><div class="in none">','hero')
+S+=sec('start','red',f'<h1>Nishanth,<br>this was<br>your 2026</h1><p class="lead">A year in films and series, told back to you.</p><div class="wall" aria-hidden="true">{wall}</div><button type="button" class="btn" data-go="1">Open your wrap</button>','hero')
 S+=sec('count','cream','<p class="lead">You pressed play, or took your seat,</p><p class="huge">36</p><h2>times</h2><p class="lead">32 different films, 4 trips back to one you already loved, and 3 full series. All while doing semester 3 of AI and Data Science.</p>')
 M=[11,3,6,2,1,0,4,2,1,4,1,1]; N='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 MF=[['loseaguy','mankatha','mankatha','slumdog','latenight','eko','tenthings','eternal','parasakthi','master','endgame'],['sirai','dhurandhar','league'],['revenge','youth','sarvam','thaai','withlove','marty'],['kara','dude'],['karuppu'],[],['bnd','nwh','jana','obsession'],['dc','bnd'],['endgame'],['jailer2','baththa','modha','bethlehem'],['scene'],['scene']]
@@ -75,115 +75,183 @@ hb=''.join(f'<li><span>{n}</span><i style="--w:{G[g]/G["A"]:.3f}"></i><b>{G[g]}<
 S+=sec('genres','ink',f'<h2>You watch action.<br>You like action.</h2><ol class="genres">{hb}</ol><p class="lead">Nearly half your watches. Heroes walking in slow motion clearly work on you.</p>')
 S+=sec('heart','red','<h2>Action gets your time.<br>Romance gets your heart.</h2><p class="lead">4 of your 7 romances got a full five stars. That is the best hit rate of any genre you watched. You like the big fight, but you remember the love story.</p><div class="grid four">'+''.join(card(k,'5 stars') for k in ['eternal','tenthings','loseaguy','dude'])+'</div>')
 S+=sec('heroes','marigold','<h2>Your top heroes</h2><p class="lead">Suriya and Tom Holland tie. You showed up for both three times.</p>'+chart([(3,'Suriya','Scene twice, then Karuppu. Two theatre visits.',['scene','karuppu']),(3,'Tom Holland','Brand New Day twice and No Way Home.',['bnd','nwh']),(2,'Vijay','Master in January, Jana Nayagan in theatres.',['master','jana']),(2,'Ajith Kumar','Mankatha, two days running.',['mankatha']),(2,'Ranveer Singh','Both Dhurandhar films.',['dhurandhar','revenge'])])+'<p class="lead">Nivin Pauly and Robert Downey Jr. also got two each.</p>')
-S+=sec('heroines','pink','<h2>Your top heroine: Mamitha Baiju</h2><p class="lead">She is in four of your films, more than any other actor on your list. Two of them you caught in theatres.</p><div class="grid four">'+card('dude','Dude')+card('kara','Kara, in theatres')+card('jana','Jana Nayagan, in theatres')+card('bethlehem','Bethlehem Kudumba Unit')+'</div>'+chart([(3,'Zendaya','Both your Spider-Man films, one of them twice.',[]),(3,'Trisha','Mankatha twice and Karuppu.',[]),(3,'Anishma Anilkumar','Youth, Sirai and Modha Rathri.',[])]))
+S+=sec('heroines','pink','<h2>Your top heroine: Mamitha Baiju</h2><p class="lead">She is in four of your films, more than any other actor on your list. Two of them you caught in theatres.</p><div class="grid four">'+card('dude','Dude')+card('kara','Kara, in theatres')+card('jana','Jana Nayagan, in theatres')+card('bethlehem','Bethlehem Kudumba Unit')+'</div>')
+S+=sec('heroines2','marigold','<h2>Close behind her</h2>'+chart([(3,'Zendaya','Both your Spider-Man films, one of them twice.',['bnd','nwh']),(3,'Trisha','Mankatha twice and Karuppu.',['mankatha','karuppu']),(3,'Anishma Anilkumar','Youth, Sirai and Modha Rathri.',['youth','sirai'])]))
 S+=sec('directors','blue','<h2>Directors you went back to</h2><p class="lead">Five names tie at two watches each.</p>'+chart([(2,'Jithu Madhavan','Scene, on release day and again in December.',['scene']),(2,'Destin Daniel Cretton','Brand New Day, both times in theatres.',['bnd']),(2,'Anthony and Joe Russo','Endgame, January and September.',['endgame']),(2,'Venkat Prabhu','Mankatha, back to back.',['mankatha']),(2,'Aditya Dhar','Dhurandhar and The Revenge.',['dhurandhar','revenge'])]))
-S+=sec('studios','ink','<h2>Your top studio is Marvel</h2><p class="huge small">5</p><p class="lead">Five watches, three of them in theatres. The only two films you rewatched on a big screen are both Marvel.</p><div class="grid three">'+P('bnd')+P('nwh')+P('endgame')+'</div>'+chart([(2,'Sun Pictures','DC and Jailer 2, both in theatres.',['dc','jailer2']),(2,'Mythri Movie Makers','Dude and Modha Rathri.',['dude','modha']),(2,'Jio Studios and B62','The two Dhurandhar films.',['dhurandhar','revenge'])]))
+S+=sec('studios','ink','<h2>Your top studio is Marvel</h2><p class="huge small">5</p><p class="lead">Five watches, three of them in theatres. The only two films you rewatched on a big screen are both Marvel.</p><div class="grid three">'+P('bnd')+P('nwh')+P('endgame')+'</div>')
+S+=sec('studios2','blue','<h2>Then these three, twice each</h2>'+chart([(2,'Sun Pictures','DC and Jailer 2, both in theatres.',['dc','jailer2']),(2,'Mythri Movie Makers','Dude and Modha Rathri.',['dude','modha']),(2,'Jio Studios and B62','The two Dhurandhar films.',['dhurandhar','revenge'])]))
 S+=sec('theatre','marigold','<h2>14 times, you chose the big screen</h2><p class="lead">You caught Scene on release day, 6 November. On 10 December you went back to it. Still five stars.</p><div class="grid three">'+card('scene','Twice this year')+card('bnd','Again in theatres')+card('endgame','Again in theatres')+'</div>')
 S+=sec('again','cream','<h2>The ones you could not leave</h2><ul class="again">'+''.join(f'<li>{P(k)}<div><h3>{F[k][0]}</h3><p>{t}</p></div></li>' for k,t in [('mankatha','23 January. Then again on 24 January.'),('bnd','30 July. Back again on 1 August.'),('endgame','Started the year with it, returned in September.'),('scene','November, and once more in December.')])+'</ul>')
 lang=[('Tamil',16),('English',11),('Malayalam',3),('Hindi',2)]
 S+=sec('lang','blue','<h2>Home is Tamil cinema</h2><ul class="lang">'+''.join(f'<li><b>{v}</b><span>{n}</span></li>' for n,v in lang)+'</ul><p class="lead">Half your films were Tamil. You still made room for Marvel, 2000s rom-coms and late-night horror.</p>')
 fives=[k for k,v in F.items() if v[1]==5]; assert len(fives)==13
 S+=sec('five','ink','<h2>Your 13 five-star films</h2><p class="lead">The ones you would defend in any argument.</p><div class="grid six">'+''.join(P(k) for k in fives)+'</div>')
-S+=sec('series','pink','<h2>Then the series took over</h2><p class="lead">From July to September you lived with The Big Bang Theory, and it earned 5 out of 5.</p><div class="series">'+''.join(f'<figure><img src="img/{k}.jpg" alt="{n}" loading="lazy"><figcaption><b>{n}</b><span>{r}</span></figcaption></figure>' for k,n,r in [('bbt','The Big Bang Theory','5 out of 5'),('boys','The Boys','4 out of 5'),('genv','Gen V','3.5 out of 5'),('mentalist','The Mentalist','Watching now')])+'</div>')
+S+=sec('series','pink','<h2>Then the series took over</h2><p class="lead">From July to September you lived with The Big Bang Theory, and it earned 5 out of 5.</p><div class="series">'+''.join(f'<figure><img src="img/{k}.jpg" alt="{n}"><figcaption><b>{n}</b><span>{r}</span></figcaption></figure>' for k,n,r in [('bbt','The Big Bang Theory','5 out of 5'),('boys','The Boys','4 out of 5'),('genv','Gen V','3.5 out of 5'),('mentalist','The Mentalist','Watching now')])+'</div>')
 S+=sec('you','red','<p class="lead">Your 2026 viewer type</p><h2 class="persona">The Blockbuster Romantic</h2><p class="lead">You show up for the mass moment and the packed hall. Then you go home and give the quiet love story five stars. You go back to what made you happy, and you are generous when something earns it. Your average is 4.4.</p>')
 GN={'A':'Action','D':'Drama','R':'Romance','S':'Horror and mystery'}
-S+=sec('credits','cream','<h2>The full credits</h2><p class="lead">Every film, with who made it yours.</p><div class="cred">'+''.join(f'<article>{P(k)}<div><h3>{F[k][0]}</h3><p>{GN[F[k][2]]}, {F[k][1]:g} stars</p><dl><dt>Hero</dt><dd>{C[k][0]}</dd><dt>Heroine</dt><dd>{C[k][1]}</dd><dt>Director</dt><dd>{C[k][2]}</dd><dt>Studio</dt><dd>{C[k][3]}</dd></dl></div></article>' for k in F)+'</div>')
-S+=sec('end','cream','<div class="sum"><h2>Nishanth, 2026</h2><dl><div><dt>Film watches</dt><dd>36</dd></div><div><dt>Theatre visits</dt><dd>14</dd></div><div><dt>Five-star films</dt><dd>13</dd></div><div><dt>Series finished</dt><dd>3</dd></div><div><dt>Top genre</dt><dd>Action</dd></div><div><dt>Soft spot</dt><dd>Romance</dd></div><div><dt>Heroes</dt><dd class="nm">Suriya, Tom Holland</dd></div><div><dt>Heroine</dt><dd class="nm">Mamitha Baiju</dd></div><div><dt>Studio</dt><dd class="nm">Marvel</dd></div><div><dt>Average rating</dt><dd class="nm">4.4 stars</dd></div></dl><div class="grid three">'+P('scene')+P('eternal')+P('sirai')+'</div></div><p class="lead">Screenshot this one for your friends. See you in 2027.</p><a class="btn" href="#start">Watch it again</a>')
+CREDITS=('<p class="lead">Every film, with who made it yours.</p><div class="cred">'+''.join(f'<article>{P(k)}<div><h3>{F[k][0]}</h3><p>{GN[F[k][2]]}, {F[k][1]:g} stars</p><dl><dt>Hero</dt><dd>{C[k][0]}</dd><dt>Heroine</dt><dd>{C[k][1]}</dd><dt>Director</dt><dd>{C[k][2]}</dd><dt>Studio</dt><dd>{C[k][3]}</dd></dl></div></article>' for k in F)+'</div>')
+S+=sec('end','cream','<div class="sum"><h2>Nishanth, 2026</h2><dl><div><dt>Film watches</dt><dd>36</dd></div><div><dt>Theatre visits</dt><dd>14</dd></div><div><dt>Five-star films</dt><dd>13</dd></div><div><dt>Series finished</dt><dd>3</dd></div><div><dt>Top genre</dt><dd>Action</dd></div><div><dt>Soft spot</dt><dd>Romance</dd></div><div><dt>Heroes</dt><dd class="nm">Suriya, Tom Holland</dd></div><div><dt>Heroine</dt><dd class="nm">Mamitha Baiju</dd></div><div><dt>Studio</dt><dd class="nm">Marvel</dd></div><div><dt>Average rating</dt><dd class="nm">4.4 stars</dd></div></dl><div class="grid three">'+P('scene')+P('eternal')+P('sirai')+'</div></div><p class="lead">Screenshot this one for your friends. See you in 2027.</p><div class="acts"><button type="button" class="btn" data-go="0">Watch it again</button><button type="button" class="btn" data-credits>Full credits</button></div>')
 CSS='''@font-face{font-family:B;src:url(data:font/woff2;base64,%s) format("woff2");font-weight:200 800}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:B,system-ui,sans-serif;background:#9e0b0f;color:#fff;line-height:1.35}
-section{min-height:100svh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:64px 22px;overflow:hidden}
-.in{width:100%%;max-width:900px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px}
-.none{display:none}
+html,body{height:100%%;overflow:hidden;overscroll-behavior:none}
+body{font-family:B,system-ui,sans-serif;background:#0d0203;color:#fff;line-height:1.35}
+#stage{position:relative;margin:0 auto;width:100%%;height:100vh;height:100dvh;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+@media(min-aspect-ratio:3/4){#stage{height:calc(100dvh - 32px);width:calc((100dvh - 32px)*.5625);margin-top:16px;border-radius:18px}}
+section{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+section.on{visibility:visible}
+.in{position:absolute;left:50%%;top:50%%;width:400px;padding:0 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;transform:translate(-50%%,-50%%) scale(var(--k,1))}
 .red{background:#9e0b0f;color:#fff}.cream{background:#f4efe9;color:#9e0b0f}.blue{background:#2436c9;color:#f4efe9}.pink{background:#ff8fb1;color:#3a0610}.ink{background:#170406;color:#f4efe9}.marigold{background:#ffb423;color:#2a0a02}
-h1{font-size:clamp(56px,13vw,150px);font-weight:800;line-height:.9;letter-spacing:-.04em}
-h2{font-size:clamp(38px,7.5vw,78px);font-weight:800;line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:68px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+h2{font-size:42px;font-weight:800;line-height:.98;letter-spacing:-.03em;text-wrap:balance}
 h3{font-size:22px;font-weight:700;line-height:1.1}
-.lead{font-size:clamp(18px,2.6vw,24px);max-width:34ch;font-weight:400}
-.huge{font-size:clamp(190px,48vw,440px);font-weight:800;line-height:.8;letter-spacing:-.06em}
-.btn{display:inline-block;background:#f4efe9;color:#9e0b0f;font-weight:700;font-size:19px;padding:14px 28px;border-radius:40px;text-decoration:none}
+.lead{font-size:19px;max-width:32ch}
+.huge{font-size:220px;font-weight:800;line-height:.8;letter-spacing:-.06em}
+.huge.small{font-size:140px;color:#ffb423}
+button{font-family:inherit}
+.btn{border:0;cursor:pointer;background:#f4efe9;color:#9e0b0f;font-weight:700;font-size:18px;padding:13px 24px;border-radius:40px}
 .cream .btn{background:#9e0b0f;color:#f4efe9}
-a:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.acts{display:flex;gap:10px}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .p{display:block;width:100%%;height:auto}
-figure figcaption{margin-top:8px;font-size:15px;font-weight:600}
-.grid{display:grid;gap:14px;width:100%%;align-items:start}
-.four{grid-template-columns:repeat(2,1fr);max-width:380px}
-.three{grid-template-columns:repeat(3,1fr);max-width:620px}
-.six{grid-template-columns:repeat(4,1fr);gap:8px;max-width:460px}
-@media(min-width:760px){.four{grid-template-columns:repeat(4,1fr);max-width:800px}.six{grid-template-columns:repeat(7,1fr);max-width:900px}}
-.hero{justify-content:space-between;gap:36px;padding:56px 0 28px}
-.hero .in{padding:0 22px}
-.wall{transform:rotate(-4deg);display:grid;gap:10px;margin:0 -30px}
+figure figcaption{margin-top:6px;font-size:15px;font-weight:600}
+.grid{display:grid;gap:12px;width:100%%;align-items:start}
+.four{grid-template-columns:1fr 1fr;max-width:320px}
+.three{grid-template-columns:repeat(3,1fr)}
+.six{grid-template-columns:repeat(4,1fr);gap:7px;max-width:340px}
+.wall{transform:rotate(-4deg);display:grid;gap:10px;width:460px;overflow:hidden;margin:6px 0}
 .row>div{display:flex;gap:10px;width:max-content;align-items:center;animation:slide 60s linear infinite}
 .r1>div{animation-direction:reverse}
 .row .p{width:112px}
 @keyframes slide{to{transform:translateX(calc(-50%% - 5px))}}
 ol,ul{list-style:none}
-.months{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;width:100%%;height:300px}
-.months li{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0}
-.months i{display:block;height:calc(var(--h)*230px);min-height:3px;background:#ffb423;transform-origin:bottom}
-.months b{font-size:18px}.months span{font-size:12px}
-.genres{width:100%%;max-width:640px;display:grid;gap:18px;text-align:left}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;width:100%%;height:290px}
+.months li{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.months button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%%;text-align:center}
+.months button:focus-visible{outline:2px solid #fff}
+.months i{display:block;height:calc(var(--h)*220px);min-height:3px;background:#ffb423;border-radius:4px 4px 0 0;transform-origin:bottom}
+.months button.on i{background:#f4efe9}
+.months b{font-size:17px}.months span{font-size:12px}
+.tip{font-size:16px;font-weight:600;min-height:6.8em;max-width:38ch}
+.genres{width:100%%;display:grid;gap:18px;text-align:left}
 .genres li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;font-size:20px;font-weight:600}
 .genres span{grid-column:1/-1}
-.genres i{display:block;height:30px;width:calc(var(--w)*100%%);background:#ff8fb1;transform-origin:left}
+.genres i{display:block;height:30px;width:calc(var(--w)*100%%);background:#ff8fb1;border-radius:0 4px 4px 0;transform-origin:left}
 .genres li:first-child i{background:#e4252b}
 .genres b{font-size:30px;font-weight:800}
-.again{display:grid;gap:14px;width:100%%;max-width:520px;text-align:left}
+.again{display:grid;gap:14px;width:100%%;text-align:left}
 .again li{display:flex;gap:18px;align-items:center}
-.again .p{width:86px;flex:none}
+.again .p{width:84px;flex:none}
 .again p{font-size:17px;margin-top:4px}
-.lang{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 40px}
-.lang b{display:block;font-size:clamp(76px,16vw,150px);font-weight:800;line-height:.9;letter-spacing:-.04em}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px}
+.lang b{display:block;font-size:92px;font-weight:800;line-height:.9;letter-spacing:-.04em}
 .lang span{font-size:20px;font-weight:600}
-.series{display:grid;grid-template-columns:1fr;gap:16px;width:100%%;max-width:420px}
+.series{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;width:100%%;align-items:start}
 .series img{display:block;width:100%%;height:auto}
-.series figcaption{display:flex;justify-content:space-between;gap:10px;text-align:left}
-@media(min-width:760px){.series{grid-template-columns:1fr 1fr;max-width:760px}}
-.persona{font-size:clamp(58px,13vw,140px);line-height:.9}
-.sum{background:#9e0b0f;color:#fff;padding:26px 22px;width:100%%;max-width:420px;display:grid;gap:18px}
-.sum h2{font-size:38px}
-.sum dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
-.sum dt{font-size:14px}.sum dd{font-size:34px;font-weight:800;line-height:1}
-.bar{position:fixed;top:env(safe-area-inset-top,0);left:0;height:5px;width:100%%;background:#ffb423;transform:scaleX(0);transform-origin:left;z-index:9;mix-blend-mode:difference}
-.js .months i,.js .genres i{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-.js section:not(.seen) .months i{transform:scaleY(0)}
-.js section:not(.seen) .genres i{transform:scaleX(0)}
-
-.top{width:100%%;max-width:600px;display:grid;gap:12px;text-align:left}
-.top li{display:flex;gap:14px;align-items:center}
-.top li>b{font-size:52px;font-weight:800;line-height:1;width:34px;flex:none}
-.top li>div{flex:1;min-width:0}.top p{font-size:15px;margin-top:2px}
-.top .p{width:52px;flex:none}
-.huge.small{font-size:clamp(130px,30vw,230px);color:#ffb423}
-.cred{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px 18px;width:100%%;text-align:left}
-.cred article{display:flex;gap:14px;align-items:flex-start;min-width:0}
+.series figcaption{display:grid;text-align:left;font-size:14px}
+.persona{font-size:64px;line-height:.92}
+.top{width:100%%;display:grid;gap:14px;text-align:left}
+.top li{display:flex;gap:12px;align-items:center}
+.top li>b{font-size:48px;font-weight:800;line-height:1;width:30px;flex:none}
+.top li>div{flex:1;min-width:0}.top h3{font-size:20px}.top p{font-size:14px;margin-top:2px}
+.top .p{width:48px;flex:none}
+.sum{background:#9e0b0f;color:#fff;padding:22px 20px;width:100%%;display:grid;gap:16px}
+.sum h2{font-size:36px}
+.sum dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.sum dt{font-size:13px}.sum dd{font-size:32px;font-weight:800;line-height:1}
+.sum dd.nm{font-size:18px;line-height:1.15}
+.hud{position:absolute;z-index:5;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px)}
+.segs{display:flex;gap:3px}
+.segs i{flex:1;height:3px;border-radius:2px;overflow:hidden;position:relative}
+.segs i:before,.segs i:after{content:"";position:absolute;inset:0;background:currentColor;opacity:.3}
+.segs i:after{opacity:1;transform:scaleX(var(--f,0));transform-origin:left}
+.ctl{display:flex;justify-content:flex-end;margin-top:6px}
+.ctl button{background:none;border:0;color:inherit;font-size:13px;font-weight:700;padding:6px 4px;cursor:pointer}
+#credits{position:absolute;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;padding:20px}
+#credits[hidden]{display:none}
+#credits h2{font-size:34px;margin-bottom:8px}
+#credits header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cred{display:grid;gap:20px;margin-top:18px}
+.cred article{display:flex;gap:14px;align-items:flex-start}
 .cred .p{width:88px;flex:none}
 .cred h3{font-size:18px}.cred p{font-size:13px;margin:3px 0 6px;font-weight:700}
 .cred dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:13px}.cred dt{opacity:.75}
-.sum dd.nm{font-size:19px;line-height:1.15}
-.months button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:6px;height:100%%;text-align:center}
-.months button:focus-visible{outline:3px solid #f4efe9;outline-offset:2px}
-.months button.on i,.months button:hover i{background:#f4efe9}
-.months i{border-radius:4px 4px 0 0}.genres i{border-radius:0 4px 4px 0}
-.tip{font-size:17px;font-weight:600;min-height:4.2em;max-width:46ch}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'''%font
-JS='''document.documentElement.classList.add('js');
-const s=[...document.querySelectorAll('section')],bar=document.querySelector('.bar');
-const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('seen')),{threshold:.3});
-s.forEach(x=>io.observe(x));
-addEventListener('scroll',()=>{const h=document.documentElement;bar.style.transform=`scaleX(${h.scrollTop/(h.scrollHeight-h.clientHeight)})`},{passive:true});
+.on .months i,.on .genres i{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.on .genres i{animation-name:wide}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes wide{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+section{background:#000!important;color:#fff!important;--a:#ff2bb3;--b:#e30613}
+section.blue{--a:#ff5a36;--b:#b3001b}section.ink{--a:#e30613;--b:#5c0010}section.marigold{--a:#ffb423;--b:#e30613}section.cream{--a:#ff6fae;--b:#c0003c}
+.in{z-index:2}
+.art{position:absolute;inset:0;pointer-events:none}
+.art b{position:absolute;width:150%%;height:44px;left:-25%%;background:linear-gradient(90deg,var(--a),var(--b));transform:rotate(var(--r));top:var(--t);-webkit-mask:linear-gradient(#000 0 0) top/100%% 6px no-repeat,repeating-linear-gradient(90deg,transparent 0 8px,#000 8px 20px) left 7px/100%% 8px no-repeat,linear-gradient(#000 0 0) center/100%% 16px no-repeat,repeating-linear-gradient(90deg,transparent 0 8px,#000 8px 20px) left 0 bottom 7px/100%% 8px no-repeat,linear-gradient(#000 0 0) bottom/100%% 6px no-repeat}
+.on .art b{animation:roll .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes roll{from{transform:rotate(var(--r)) translateX(var(--x))}}
+.dense .art{opacity:.28}
+#start .art{opacity:.9}
+.huge.small,.top li>b{color:var(--a)}
+.months i,.genres i{background:var(--a)!important}.months button.on i{background:#fff!important}
+.genres li:first-child i{background:#e30613!important}
+.sum{background:linear-gradient(160deg,#e30613,#7a0015);border-radius:14px}
+.btn,.cream .btn{background:#fff;color:#000}
+#credits{background:#000;color:#fff}
+.badge{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 24px);z-index:6;width:34px;height:34px;border-radius:50%%;background:#fff;color:#000;display:grid;place-items:center;font-weight:800;font-size:13px}
+.hud{color:#fff}
+.share{position:absolute;z-index:6;left:50%%;transform:translateX(-50%%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);white-space:nowrap;border:0;border-radius:40px;background:#262626;color:#fff;font-weight:700;font-size:15px;padding:12px 22px;cursor:pointer}
+.note{position:absolute;z-index:7;left:16px;right:16px;bottom:70px;background:#fff;color:#000;border-radius:12px;padding:12px;text-align:center;font-size:14px;font-weight:600}
+.note:empty{display:none}
+.capture .hud,.capture .share,.capture .note,.capture .btn,.capture .tip{display:none}
+.capture .on *{animation:none!important}
+.capture .wall *{animation:none!important}'''%font
+ART=lambda: '<div class="art" aria-hidden="true">'+''.join(f'<b style="--t:{t};--r:{r}deg;--x:{x};--d:{d}s"></b>' for t,r,x,d in [('-2%',-24,'-60%',0),('6%',-14,'60%',.08),('90%',-14,'-60%',.08),('97%',-24,'60%',0)])+'</div>'
+S=S.replace('<div class="in">',ART()+'<div class="in">')
+for i in ['heroes','heroines','heroines2','directors','studios','studios2','again','five','series','end','day','heart','months','genres','theatre']:
+    S=S.replace(f'<section id="{i}" class="',f'<section id="{i}" class="dense ')
+JS='''const stage=document.getElementById('stage'),S=[...stage.querySelectorAll('section')],hud=stage.querySelector('.hud'),
+segs=hud.querySelector('.segs'),pb=document.getElementById('pause'),cr=document.getElementById('credits'),
+still=matchMedia('(prefers-reduced-motion:reduce)').matches,big=document.querySelector('.huge');
+let cur=0,el=0,paused=still,held=false,last=null,down=null;
+S.forEach(()=>segs.appendChild(document.createElement('i')));
+function fit(){const h=stage.clientHeight-132,w=stage.clientWidth;S.forEach(s=>{const c=s.querySelector('.in');
+c.style.setProperty('--k',Math.min(w/400,h/c.offsetHeight,1.35));c.style.marginTop='0px'})}
+function label(){pb.textContent=paused?'Play':'Pause'}
+function go(n){cur=Math.max(0,Math.min(S.length-1,n));el=0;
+S.forEach((s,i)=>s.classList.toggle('on',i===cur));
+[...segs.children].forEach((x,i)=>x.style.setProperty('--f',i<cur?1:0));
+load(cur);note.textContent='';
+if(S[cur].id==='count'&&!still){const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);big.textContent=Math.round(36*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(step)};requestAnimationFrame(step)}}
+function tick(t){const dt=last===null?0:Math.min(100,t-last);last=t;
+const dur=['months','five','end','heroes','directors'].includes(S[cur].id)?10000:7000;
+if(!paused&&!held&&cr.hidden){el+=dt;if(el>=dur){if(cur<S.length-1)go(cur+1);else el=dur}}
+segs.children[cur].style.setProperty('--f',Math.min(1,el/dur));requestAnimationFrame(tick)}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,#credits'))return;down={x:e.clientX,y:e.clientY,t:e.timeStamp};held=true});
+addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,dt=e.timeStamp-down.t;down=null;held=false;
+if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));
+else if(dt<350&&Math.abs(dy)<20){const r=stage.getBoundingClientRect();go(cur+(e.clientX-r.left<r.width/3?-1:1))}});
+addEventListener('pointercancel',()=>{down=null;held=false});
+stage.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+stage.querySelector('[data-credits]').onclick=()=>{cr.hidden=false;document.getElementById('close').focus()};
+document.getElementById('close').onclick=()=>cr.hidden=true;
+pb.onclick=()=>{paused=!paused;label()};
 const tip=document.querySelector('.tip'),mb=[...document.querySelectorAll('.months button')];
-const show=b=>{mb.forEach(x=>x.classList.toggle('on',x===b));tip.textContent=b.dataset.t};
-mb.forEach(b=>['click','mouseenter','focus'].forEach(ev=>b.addEventListener(ev,()=>show(b))));
-const big=document.querySelector('.huge');
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){let done=false;new IntersectionObserver(e=>{if(done||!e[0].isIntersecting)return;done=true;const t0=performance.now();
-const step=t=>{const k=Math.min(1,(t-t0)/900);big.textContent=Math.round(36*(1-Math.pow(1-k,3)));k<1&&requestAnimationFrame(step)};requestAnimationFrame(step)},{threshold:.6}).observe(big)}
-addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;
-let i=s.findIndex(x=>x.getBoundingClientRect().bottom>innerHeight/2);s[Math.max(0,Math.min(s.length-1,i+d))].scrollIntoView()});'''
+mb.forEach(b=>b.onclick=()=>{mb.forEach(x=>x.classList.toggle('on',x===b));tip.textContent=b.dataset.t;paused=true;label()});
+addEventListener('keydown',e=>{if(!cr.hidden){if(e.key==='Escape')cr.hidden=true;return}
+if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();paused=!paused;label()}});
+const note=document.querySelector('.note'),files={};
+const name=i=>String(i+1).padStart(2,'0')+'.jpg';
+function load(i){if(i in files||location.protocol==='file:')return;files[i]=null;
+fetch('share/'+name(i)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>files[i]=new File([b],'nishanth-2026-'+name(i),{type:'image/jpeg'})).catch(()=>delete files[i])}
+function save(i){const a=document.createElement('a');a.href='share/'+name(i);a.download='nishanth-2026-'+name(i);a.click();
+note.textContent='Picture saved. Open Instagram, start a story and pick it from your gallery.'}
+document.querySelector('.share').onclick=()=>{const i=cur,f=files[i];paused=true;label();
+if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')save(i)});
+else save(i)};
+addEventListener('resize',fit);
+document.fonts.ready.then(()=>{fit();go(0);label();requestAnimationFrame(tick)});
+Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(fit);'''
 html=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nishanth's 2026 Wrapped</title>
-<style>{CSS}</style></head><body><div class="bar" aria-hidden="true"></div>
-{S}<script>{JS}</script></body></html>'''
+<style>{CSS}</style></head><body><main id="stage"><div class="hud"><div class="segs" aria-hidden="true"></div><div class="ctl"><button type="button" id="pause">Pause</button></div></div><div class="badge" aria-hidden="true">N26</div><button type="button" class="share">Share this story</button><p class="note" role="status"></p>
+{S}<div id="credits" class="cream" hidden><header><h2>The full credits</h2><button type="button" class="btn" id="close">Close</button></header>{CREDITS}</div></main><script>{JS}</script></body></html>'''
 open(ROOT/'index.html','w',encoding='utf-8').write(html)

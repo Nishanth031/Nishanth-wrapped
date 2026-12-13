@@ -4,7 +4,7 @@ Copy everything inside the box into ChatGPT, Gemini or Claude. Attach your watch
 
 ````text
 You are building a personal "year in films" recap for me, in the style of a Wrapped.
-It is one scrolling web page that I will share with friends and host on Vercel.
+It is a set of full-screen stories that I tap through, which I will share with friends and host on Vercel.
 
 MY DETAILS
 - Name to show: [YOUR NAME]
@@ -34,7 +34,9 @@ languages, and top heroes, heroines, directors and studios.
 A rewatch counts as a watch. If two names tie, say they tie.
 
 STEP 3: BUILD THE PAGE
-Full-screen sections, in this order:
+One screen per story, in this order. Tap right for next, left for back, hold to
+pause, with a progress bar on top. Nothing should need scrolling, so split a full
+screen into two:
  1. Opening screen with my name, a button and a moving poster wall
  2. Total watches as one huge number
  3. Month by month chart; tapping a month lists what I watched
@@ -61,10 +63,12 @@ If I keep going back to an actor, director, studio or genre, say so.
 Skip a section if my data cannot support it.
 
 DESIGN
-- A different bold background colour for each section, large confident type.
+- Black background, one bold accent gradient per story, large confident type.
+- A "Share this story" button that uses the phone's share menu, with a download
+  fallback. It needs a ready-made 1080x1920 picture of each story.
 - Show posters whole. Never crop or stretch them.
 - Works well on a phone first, then on a laptop. No sideways scrolling.
-- Arrow keys move between sections. Respect reduced-motion settings.
+- Arrow keys move between stories. Respect reduced-motion settings.
 - Avoid a generic template look: no identical rounded cards everywhere.
 
 FILES

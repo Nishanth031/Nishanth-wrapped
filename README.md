@@ -1,6 +1,6 @@
 # Nishanth's 2026 Wrapped
 
-My year in films and series as one scrolling page: 36 film watches, 14 theatre visits, 13 five-star films, top heroes, heroines, directors and studios.
+My year in films and series as tap-through stories: 36 film watches, 14 theatre visits, 13 five-star films, top heroes, heroines, directors and studios.
 
 **Live site:** https://nishanth-wrapped.vercel.app
 
@@ -46,7 +46,7 @@ Your folder needs `index.html` at the top level, next to the `img` folder. To de
 
 ### Option A: through GitHub (best if you will keep editing)
 1. Sign in to [GitHub](https://github.com) and create a repository at [github.com/new](https://github.com/new). Tick **Add a README**.
-2. In the repository, choose **Add file**, then **Upload files**. Drag in `index.html` and the whole `img` folder, then press **Commit changes**. If GitHub limits one upload, add the posters in batches.
+2. In the repository, choose **Add file**, then **Upload files**. Drag in `index.html` and the `img` folder (and `share`, if you have it), then press **Commit changes**. If GitHub limits one upload, add the posters in batches.
 3. Go to [vercel.com/signup](https://vercel.com/signup), choose the free Hobby plan and **Continue with GitHub**.
 4. Open [vercel.com/new](https://vercel.com/new). Find your repository and press **Import**. If it is missing, use the link there to give Vercel access to that repository.
 5. On the setup screen:
@@ -83,11 +83,14 @@ Anyone with the link can see the page, so leave out anything you would not want 
 |---|---|
 | `index.html` | The finished page |
 | `img/` | Posters |
+| `share/` | One 1080x1920 picture per screen, used by **Share this story** |
+| `build/share_images.py` | Re-renders `share/` |
 | `build/build.py` | Generates `index.html` from the film list |
 | `build/fonts/` | Bricolage Grotesque font |
 
 ```bash
 python3 build/build.py
+python3 build/share_images.py   # needs Playwright
 ```
 
 In `build/build.py`, the film list `F`, the watch list `W` and the credits `C` are at the top. Month counts and the text of each section are written further down, so change those too. The script stops with an error if some counts no longer match mine.
