@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), KEY='wrapState';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-let st=load(KEY,{name:'',year:2026,all:[],key:''});
+let st=load(KEY,{name:'',year:2026,all:[]});
 
 // Reads one file out of a ZIP, without a library. Only the top-level name matches,
 // because exports also hold deleted/ and orphaned/ copies.
@@ -63,18 +63,9 @@ $('file').onchange=async()=>{
 
 // true when the site has its own key (see api/tmdb.js)
 const shared=fetch('/api/tmdb').then(r=>r.ok?r.json():null).then(j=>!!j?.ready).catch(()=>false);
-shared.then(ok=>{if(ok)$('own').hidden=true});
 async function tmdb(path,params={}){
-  if(await shared){
-    const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}));
-    if(!r.ok)throw new Error('TMDB did not answer. Wait a minute and try again.');
-    return r.json();
-  }
-  const k=st.key, token=k.startsWith('eyJ'), url=new URL('https://api.themoviedb.org/3'+path);
-  Object.entries(token?params:{...params,api_key:k}).forEach(([a,b])=>url.searchParams.set(a,b));
-  const r=await fetch(url,token?{headers:{Authorization:'Bearer '+k}}:{});
-  if(r.status===401)throw new Error('TMDB rejected that key. Check it, or clear the box to go on without it.');
-  if(!r.ok)throw new Error('TMDB did not answer. Wait a minute and try again.');
+  const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}));
+  if(!r.ok)throw new Error('The film lookup did not answer. Wait a minute and try again.');
   return r.json();
 }
 async function details(f){
@@ -91,7 +82,7 @@ $('go').onclick=async()=>{
   const list=films(), out=list.map(({y,...f})=>f);
   $('go').disabled=true;
   try{
-    if(await shared||st.key){
+    if(await shared){
       const found=new Map(), todo=[...new Map(list.map(f=>[f.t+f.y,f])).values()]; let done=0, next=0;
       await Promise.all(Array.from({length:4},async()=>{while(next<todo.length){const f=todo[next++];
         found.set(f.t+f.y,await details(f)); $('msg').textContent=`Looking up films: ${++done} of ${todo.length}`}}));
@@ -103,6 +94,6 @@ $('go').onclick=async()=>{
   }catch(e){$('msg').textContent=e.message;$('go').disabled=false}
 };
 
-for(const id of ['name','year','key']){$(id).value=st[id];$(id).oninput=()=>{st[id]=id==='year'?+$(id).value:$(id).value.trim();if(id==='name')st.name=$(id).value;save(KEY,st);if(id==='year')draw()}}
+for(const id of ['name','year']){$(id).value=st[id];$(id).oninput=()=>{st[id]=id==='year'?+$(id).value:$(id).value.trim();if(id==='name')st.name=$(id).value;save(KEY,st);if(id==='year')draw()}}
 const shows=load('wrapTV',[]).length; if(shows)$('tvlink').textContent=`Edit TV shows (${shows} added)`;
 addEventListener('pageshow',()=>{$('msg').textContent='';draw()});
