@@ -2,7 +2,7 @@
 
 My year in films and series as one scrolling page: 36 film watches, 14 theatre visits, 13 five-star films, top heroes, heroines, directors and studios.
 
-**Live site:** LIVE_URL
+**Live site:** https://nishanth-wrapped.vercel.app
 
 The code is open source. Use it to make your own.
 
