@@ -95,23 +95,65 @@ add('c3',[`<h2>Credits</h2>`,`<p>Made with a template by <a href="https://github
 /* the summary picture, drawn on a canvas so it can be shared */
 const image=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 // Instagram lays its own buttons over the top and bottom of a story, so words and artwork stay between y=250 and y=1660
+// The card is a six second piece of motion: it plays on screen, and the first play is recorded as the video to share
+const CLIP=6000, MP4=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.4D4028','video/mp4;codecs=avc1'].find(t=>window.MediaRecorder?.isTypeSupported(t));
+let run=0;
 async function drawCard(node){
-  const c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.now, fam=v['--display'];
+  const id=++run, here=at, c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.now, fam=v['--display'], btn=node.querySelector('.actions [data-share]');
+  const label=text=>btn.innerHTML=STORY+text; setReady(null);
   const [wide]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
-  const fit=(t,y,size,left=80,w=920,font=fam,weight=800)=>{do{x.font=`${weight} ${size}px ${font}`;size-=2}while(x.measureText(t).width>w&&size>24);x.fillText(t,left,y,w)};
-  const soft=(t,y,size,left,w)=>{x.globalAlpha=.7;fit(t,y,size,left,w,'Figtree',500);x.globalAlpha=1};
-  x.fillStyle=v['--bg'];x.fillRect(0,0,1080,1920);x.fillStyle=v['--ink'];
-  fit(D.name,370,120);soft(`${year} in films`,440,48);
-  // one picture: the film of the year
-  if(wide){x.save();x.beginPath();x.roundRect(80,540,920,518,28);x.clip();const sw=Math.min(wide.width,wide.height*16/9),sh=sw*9/16;
-    x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,540,920,518);x.restore()}
-  else{x.fillStyle=v['--c1'];x.beginPath();x.roundRect(80,540,920,518,28);x.fill();x.fillStyle=v['--ink']}
-  soft('Film of the year',1140,36);fit(one.t,1225,76);
+  if(id!==run)return;
+  const ease=(t,from,len=800)=>1-(1-Math.min(1,Math.max(0,(t-from)/len)))**3;
+  // fades a piece in while it floats up into place
+  const show=(k,draw)=>{if(!k)return;x.save();x.globalAlpha=k;x.translate(0,(1-k)*60);draw();x.restore()};
+  const fit=(text,y,size,left=80,w=920,font=fam,weight=800,alpha=1)=>{do{x.font=`${weight} ${size}px ${font}`;size-=2}while(x.measureText(text).width>w&&size>24);
+    x.save();x.fillStyle=v['--ink'];x.globalAlpha*=alpha;x.fillText(text,left,y,w);x.restore()};
+  const soft=(text,y,size,left,w)=>fit(text,y,size,left,w,'Figtree',500,.7);
+  // a soft patch of colour that drifts behind everything; made once, fading out without turning grey
+  const patch=colour=>{const s=document.createElement('canvas');s.width=s.height=256;const y=s.getContext('2d'),g=y.createRadialGradient(128,128,0,128,128,128);
+    g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');y.fillStyle=g;y.fillRect(0,0,256,256);y.globalCompositeOperation='source-in';y.fillStyle=colour;y.fillRect(0,0,256,256);return s};
+  const first=patch(v['--c1']), two=patch(v['--c2']);
+  const glow=(img,cx,cy,r)=>{x.save();x.globalAlpha=.34;x.drawImage(img,cx-r,cy-r,r*2,r*2);x.restore()};
   // three numbers at most, and never a zero
-  [[F.length===1?'watch':'watches',F.length],['hours',Math.round(mins/60)],['in theatres',th.length],[series.length===1?'show':'shows',series.length]].filter(s=>s[1]>0).slice(0,3)
-    .forEach(([label,n],i)=>{const left=80+i*320;fit(String(n),1440,112,left,280);soft(label,1495,36,left,280)});
-  fit(persona[0],1640,44);
-  prepare(c);
+  const stats=[[F.length===1?'watch':'watches',F.length],['hours',Math.round(mins/60)],['in theatres',th.length],[series.length===1?'show':'shows',series.length]].filter(s=>s[1]>0).slice(0,3);
+  const paint=t=>{
+    x.fillStyle=v['--bg'];x.fillRect(0,0,1080,1920);const a=t/1900;
+    glow(first,840+170*Math.sin(a),360+150*Math.cos(a*.8),760);glow(two,200+180*Math.cos(a*.7),1560+160*Math.sin(a*.9),820);
+    show(ease(t,100),()=>fit(D.name,370,120));show(ease(t,300),()=>soft(`${year} in films`,440,48));
+    // one picture, the film of the year, opening up and slowly drawing closer
+    show(ease(t,600,1100),()=>{const open=ease(t,600,1100);x.beginPath();x.roundRect(540-460*open,540,920*open,518,28);x.clip();
+      if(!wide){x.fillStyle=v['--c1'];x.fillRect(80,540,920,518);return}
+      const zoom=1+.08*Math.min(1,t/CLIP), sw=Math.min(wide.width,wide.height*16/9)/zoom, sh=sw*9/16;
+      x.drawImage(wide,(wide.width-sw)/2,(wide.height-sh)/2,sw,sh,80,540,920,518)});
+    show(ease(t,1500),()=>soft('Film of the year',1140,36));show(ease(t,1650),()=>fit(one.t,1225,76));
+    stats.forEach(([name,n],i)=>{const from=2200+i*200,left=80+i*320;show(ease(t,from),()=>{fit(String(Math.round(n*ease(t,from,1200))),1440,112,left,280);soft(name,1495,36,left,280)})});
+    show(ease(t,3600),()=>fit(persona[0],1640,44));
+  };
+  const alive=()=>id===run&&here===at&&c.isConnected;
+  const still_picture=()=>{paint(CLIP);prepare(c);label('Add to story')};
+  if(still)return still_picture();
+  let rec=null, start=performance.now();
+  const record=()=>{
+    const chunks=[], r=new MediaRecorder(c.captureStream(30),{mimeType:MP4,videoBitsPerSecond:6e6});
+    r.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    r.onstop=()=>{r.stream.getTracks().forEach(k=>k.stop());if(r.dropped||!alive())return;
+      if(!chunks.length){prepare(c);return label('Add to story')}
+      setReady(new File(chunks,`wrapped-${year}.mp4`,{type:'video/mp4'}));label('Add to story')};
+    r.start();return r};
+  const frame=now=>{
+    if(!alive()){if(rec?.state==='recording'){rec.dropped=true;rec.stop()}return}
+    const t=now-start;paint(Math.min(CLIP,t%(CLIP+1500)));
+    if(rec?.state==='recording'&&t>=CLIP)rec.stop();
+    requestAnimationFrame(frame)};
+  paint(0);
+  if(MP4&&c.captureStream){
+    label('Making your video');rec=record();
+    // a hidden page stops drawing, so start the take again when the person comes back
+    const again=()=>{if(!alive())return document.removeEventListener('visibilitychange',again);
+      if(!document.hidden&&rec.state==='recording'){rec.dropped=true;rec.stop();start=performance.now();rec=record()}};
+    document.addEventListener('visibilitychange',again);
+  }else{paint(CLIP);prepare(c)}
+  requestAnimationFrame(frame);
 }
 // any other slide becomes its own story picture: heading, one wide picture, a little text
 async function drawSlide(n){
@@ -141,10 +183,10 @@ function prepare(c){const here=at;c.toBlob(b=>{if(b&&here===at)setReady(new File
 const toast=text=>{const t=document.querySelector('.toast');t.textContent=text;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent='',4000)};
 function save(){
   const a=document.createElement('a');a.href=URL.createObjectURL(ready);a.download=ready.name;a.click();
-  toast('Picture saved. Add it to your story from your gallery.');
+  toast('Saved. Add it to your story from your gallery.');
 }
 async function share(){
-  if(!ready){toast('Still making the picture. Tap again in a second.');return}
+  if(!ready){toast('Still getting it ready. Tap again in a few seconds.');return}
   if(!navigator.canShare?.({files:[ready]}))return save();
   try{await navigator.share({files:[ready]})}
   catch(e){if(e.name!=='AbortError')save()}
