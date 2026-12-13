@@ -4,9 +4,26 @@ My year in films and series as tap-through stories: 36 film watches, 14 theatre 
 
 **Live site:** https://nishanth-wrapped.vercel.app
 
+**Make yours in the browser:** https://nishanth-wrapped.vercel.app/app/
+
 The code is open source. Use it to make your own.
 
-## Make your own (free AI plans are enough)
+## The web app
+
+No sign-up, no API key and no coding for visitors.
+
+1. Download your data from [letterboxd.com/data/export](https://letterboxd.com/data/export/) and choose the ZIP in the app.
+2. Tick the films you saw in a theatre.
+3. Add any TV shows, rate them and mark whether you are still watching.
+4. Press **Make my wrap**.
+
+You get animated stories in a colour theme of your own (you can change it), landscape film artwork, a guess-your-film-of-the-year question, and a summary card that shares to your story as a short video where the browser supports it.
+
+Your export file is read on your device and is not uploaded. Film titles are sent to TMDB to find artwork and cast, and TV searches go to TVmaze.
+
+To host your own copy, deploy this repository on Vercel, add a free [TMDB API key](https://developer.themoviedb.org/docs/getting-started) as the environment variable `TMDB_KEY`, and redeploy. The app is then at `/app/`.
+
+## Or build a page by hand with AI (free plans are enough)
 
 1. Download this repository (**Code**, then **Download ZIP**).
 2. Follow [PROMPT.md](PROMPT.md): ChatGPT, Gemini or Claude turns your watch diary into `template/data.js`.
@@ -57,6 +74,8 @@ Anyone with the link can see the page, so leave out anything you would not want 
 | File | What it is |
 |---|---|
 | `index.html` | The finished page |
+| `app/` | The web app |
+| `api/tmdb.js` | Looks films up on TMDB using the site owner's key |
 | `img/` | Posters |
 | `share/` | One 1080x1920 picture per screen, used by **Share this story** |
 | `build/share_images.py` | Re-renders `share/` |
@@ -76,6 +95,8 @@ In `build/build.py`, the film list `F`, the watch list `W` and the credits `C` a
 ## Licence and credits
 - Made by [Nishanth031](https://github.com/Nishanth031), Instagram [@nnishh.au](https://instagram.com/nnishh.au).
 - Code: [MIT](LICENSE).
+- App data: TV from [TVmaze](https://www.tvmaze.com) (CC BY-SA). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- App fonts: SIL Open Font License, copies in `app/fonts/`.
 - Posters belong to their studios and distributors. They are **not** covered by the MIT licence. Use your own images in your version.
 - Font: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), SIL Open Font License ([copy](build/fonts/OFL.txt)).
 - Inspired by the year-end recap format. Not affiliated with Spotify.
