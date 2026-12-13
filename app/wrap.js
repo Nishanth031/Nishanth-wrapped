@@ -2,7 +2,11 @@
 // opened from someone's link: show their wrap, and leave anything saved on this phone alone
 let D, theirs; const visiting=location.hash.startsWith('#w=');
 addEventListener('hashchange',()=>location.reload());
-if(visiting){try{({D,colours:theirs}=await Link.read(location.hash))}catch{}
+if(visiting){const stage=document.getElementById('stage'), waiting=document.createElement('section');
+  waiting.className='slide base';waiting.innerHTML='<h2>Loading their year in films</h2>';stage.append(waiting);
+  try{({D,colours:theirs}=await Link.read(location.hash))}catch(e){
+    if(e instanceof Link.Offline){stage.innerHTML='<section class="slide base"><h2>Could not load this wrap</h2><p>Check your connection, then reload the page.</p></section>';return}}
+  waiting.remove();
   if(!D?.films?.length){document.getElementById('stage').innerHTML='<section class="slide base"><h2>This link is incomplete</h2><p>Ask your friend to send it again.</p><a class="btn" href="/app/">Make your own</a></section>';return}}
 else try{D=JSON.parse(localStorage.getItem('wrapData'))}catch{}
 if(!D?.films?.length){location.replace('/app/');return}
@@ -204,11 +208,17 @@ async function share(){
 function later(n){setReady(null);const here=at;clearTimeout(later.t);later.t=setTimeout(async()=>{if(here!==at||n.querySelector('canvas'))return;try{const c=await drawSlide(n);if(here===at)prepare(c)}catch{}},900)}
 
 /* the link that carries this wrap, made ahead of time for the same reason as the picture */
-let link='';
-const makeLink=async()=>{let look=theirs;if(!visiting){try{look=JSON.parse(localStorage.getItem('wrapLook'))||{}}catch{look={}}}link=await Link.pack(D,look)};
+let link='', making;
+function makeLink(){
+  link='';let look=theirs;
+  if(!visiting){try{look=JSON.parse(localStorage.getItem('wrapLook'))||{}}catch{look={}}}
+  const mine=making=Link.pack(D,look).then(url=>{if(mine===making){link=url;
+    if(!visiting)try{localStorage.setItem('wrapData',JSON.stringify(D))}catch{}}});
+  return mine;
+}
 // the link is shown on screen, because share windows and copying can fail without saying so
 async function send(){
-  try{if(!link)await makeLink()}catch{toast('Could not make the link. Update your browser and try again.');return}
+  try{if(!link){toast('Making your link');await (making||makeLink());toast('')}}catch{toast('Could not make the link. Update your browser and try again.');return}
   const d=document.createElement('dialog');d.className='colours sendbox';
   d.innerHTML=`<h2>Share your Padam Recap</h2><p>Send this link to a friend. It opens your wrap.</p><input readonly aria-label="Your link"><button type="button" data-a="copy" class="main">Copy link</button>${navigator.share?'<button type="button" data-a="apps">Share with an app</button>':''}<button type="button" data-a="done">Done</button>`;
   const box=d.querySelector('input');box.value=link;box.onfocus=()=>box.select();
@@ -260,10 +270,10 @@ function guess(b){
   const here=at; setTimeout(()=>{if(at===here)go(here+1)},1800);
 }
 stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.guess!==undefined){guess(b);return}if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share();else if(b.dataset.send!==undefined)send();
-  else if(b.dataset.colours!==undefined){held=true;Theme.panel(theme,()=>{const n=node.querySelector('canvas')?slides[at].enter(node):later(node)}).addEventListener('close',()=>{held=false;makeLink()})}};
+  else if(b.dataset.colours!==undefined){held=true;Theme.panel(theme,()=>{const n=node.querySelector('canvas')?slides[at].enter(node):later(node)}).addEventListener('close',()=>{held=false;makeLink().catch(()=>{making=null})})}};
 addEventListener('keydown',e=>{if(e.target.closest('a,button')&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   if(e.key==='ArrowRight')go(at+1);else if(e.key==='ArrowLeft')go(at-1);else if(e.key===' '){e.preventDefault();held=!held}});
 // a visitor's colour changes would overwrite their own, so they see the sender's colours only
 if(visiting)stage.querySelector('[data-colours]').remove();
-makeLink(); go(0); requestAnimationFrame(tick);
+go(0); requestAnimationFrame(tick); makeLink().catch(()=>{making=null});
 })();

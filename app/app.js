@@ -110,9 +110,7 @@ function drawResults(){$('results').replaceChildren(...hits.map(s=>{const has=mi
 const asked=new Map();
 function wide(s){
   if(!asked.has(s.id))asked.set(s.id,(async()=>{
-    try{const list=await(await fetch(`https://api.tvmaze.com/shows/${s.id}/images`,{signal:AbortSignal.timeout?.(6000)})).json();
-      const bg=list.filter(i=>i.type==='background').sort((a,b)=>b.main-a.main)[0];
-      const url=bg&&(bg.resolutions.original||bg.resolutions.medium).url;
+    try{const url=await showArt(s.id);
       if(url){for(const m of mine)if(m.id===s.id)m.bd=url;s.bd=url;keepTV()}}catch{asked.delete(s.id)}
   })());
   return asked.get(s.id);
@@ -145,29 +143,9 @@ $('q').oninput=()=>{clearTimeout(timer);ctl?.abort();const q=$('q').value.trim()
 
 /* TMDB, through api/tmdb.js so visitors never need a key */
 const shared=fetch('/api/tmdb').then(r=>r.ok?r.json():null).then(j=>!!j?.ready).catch(()=>false);
-async function tmdb(path,params={}){
-  for(let tries=0;;tries++){
-    try{const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}),{signal:AbortSignal.timeout?.(12000)});
-      if(r.ok)return await r.json(); throw r.status}
-    catch(e){if(tries)throw e; await new Promise(ok=>setTimeout(ok,1200))}
-  }
-}
-const IMG='https://image.tmdb.org/t/p/';
-// wide artwork: prefer one with the title lettered on it (a landscape poster), else the clean still
-function landscape(m){
-  const list=m.images?.backdrops||[], best=l=>l.sort((a,b)=>b.vote_average-a.vote_average)[0];
-  // a title in the film's own language first, then English, then any other lettered one
-  const pick=best(list.filter(i=>i.iso_639_1===m.original_language))||best(list.filter(i=>i.iso_639_1==='en'))||best(list.filter(i=>i.iso_639_1));
-  const path=pick?.file_path||m.backdrop_path; return path?IMG+'w780'+path:undefined;
-}
 async function details(f){
   const m=await tmdb('/lookup',{query:f.t,year:f.y});
-  if(m.none)return {};
-  const cast=m.credits?.cast||[];
-  return {g:m.genres?.[0]?.name, run:m.runtime||undefined, hero:cast.find(c=>c.gender===2)?.name, heroine:cast.find(c=>c.gender===1)?.name,
-    director:m.credits?.crew?.find(c=>c.job==='Director')?.name, studio:m.production_companies?.[0]?.name,
-    lang:m.original_language?new Intl.DisplayNames(['en'],{type:'language'}).of(m.original_language):undefined,
-    p:m.poster_path?IMG+'w342'+m.poster_path:undefined, bd:landscape(m)};
+  return m.none?{}:{i:m.id,...filmFrom(m)};
 }
 const known=load('wrapFilms',{}), pending=new Map(), waiting=[]; let busy=0, onProgress=()=>{};
 function pump(){
@@ -182,7 +160,7 @@ function lookup(f){
 }
 async function prefetch(){if(await shared)films().forEach(lookup)}
 $('go').onclick=async()=>{
-  const list=films(), out=list.map(({y,...f})=>f);
+  const list=films(), out=list.map(f=>({...f}));
   if(!list.length){show(1);return}
   $('go').disabled=true;
   try{
@@ -197,7 +175,7 @@ $('go').onclick=async()=>{
       list.forEach((f,i)=>{Object.assign(out[i],by.get(f.t+'|'+f.y));delete out[i].src;delete out[i].x});
     }
     await Promise.all(mine.filter(s=>!s.bd).map(wide));
-    const series=mine.map(({t,r,p,bd,w})=>({t,r,p,bd,w:!!w}));
+    const series=mine.map(({id,t,r,p,bd,w})=>({i:id,t,r,p,bd,w:!!w}));
     if(!save('wrapData',{name:st.name.trim()||'You',year:st.year,films:out,series}))throw new Error('This browser cannot save your wrap. Turn off private browsing.');
     location.href='/app/wrap.html';
   }catch(e){$('msg').textContent=e.message;$('go').disabled=false;$('meter').hidden=true}
