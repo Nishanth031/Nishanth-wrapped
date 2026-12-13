@@ -46,3 +46,14 @@ ul{list-style:none;display:grid;gap:10px}
 .motif{position:fixed;inset:auto -30vmax -30vmax auto;width:70vmax;height:70vmax;border-radius:50%;opacity:.16;pointer-events:none;background:repeating-radial-gradient(circle,var(--c1) 0 26px,transparent 26px 52px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .how .del{min-height:0;padding:0;margin:0;line-height:inherit;font-size:inherit;vertical-align:baseline}
+/* long names must wrap, never push the Add button off a phone screen */
+ul{grid-template-columns:minmax(0,1fr)}
+#results li{grid-template-columns:56px minmax(0,1fr) auto}
+#results li>div,#mine li div{min-width:0;overflow-wrap:anywhere}
+/* the show's name sits beside its poster; stars and buttons get the full width of the card */
+#mine li{grid-template-columns:56px minmax(0,1fr);column-gap:12px;row-gap:8px}
+#mine .ctl{display:contents}#mine .ctl>:not(:first-child){grid-column:1/-1}
+.stars{min-width:0}.stars label{width:24px;font-size:48px}.stars span{width:48px}.stars label.r span{left:-24px}
+#films li{display:flex;gap:6px}#films li>button:first-child{flex:1;min-width:0}
+#films button.out{width:46px;flex:none;justify-content:center}
+#mine .ctl>.del{justify-self:start}

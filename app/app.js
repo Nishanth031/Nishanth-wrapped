@@ -5,23 +5,26 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 let st=load(KEY,{name:'',year:2026,all:[]}), mine=load(TV,[]), step=0;
 const keep=()=>save(KEY,st), keepTV=()=>save(TV,mine);
 
-// Reads one file out of a ZIP, without a library. Only the top-level name matches,
-// because exports also hold deleted/ and orphaned/ copies.
-async function unzip(buf,name){
+// Reads CSV files out of a ZIP, without a library. Exports also hold deleted/, orphaned/ and likes/ copies,
+// so only files at the top count, or inside one wrapping folder if the ZIP was packed again.
+async function unzip(buf,names){
   const v=new DataView(buf); let e=buf.byteLength-22;
   while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
   if(e<0)throw new Error('This ZIP could not be read. Download the export again.');
-  let p=v.getUint32(e+16,true);
+  let p=v.getUint32(e+16,true); const found={};
   for(let i=v.getUint16(e+10,true);i>0;i--){
-    const n=v.getUint16(p+28,true), at=v.getUint32(p+42,true);
-    if(new TextDecoder().decode(new Uint8Array(buf,p+46,n))===name){
+    const n=v.getUint16(p+28,true), at=v.getUint32(p+42,true), path=new TextDecoder().decode(new Uint8Array(buf,p+46,n)).split('/');
+    const name=path.pop();
+    if(names.includes(name)&&path.length<2&&!['deleted','orphaned','likes','__MACOSX'].includes(path[0])){
       const start=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true);
       const data=new Blob([new Uint8Array(buf,start,v.getUint32(p+20,true))]);
-      return v.getUint16(p+10,true)===0?data.text():new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      if(v.getUint16(p+10,true)===0)found[name]=await data.text();
+      else if(!window.DecompressionStream)throw new Error('This browser cannot open ZIP files. Update it, or unzip on your device and choose watched.csv.');
+      else found[name]=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
     }
     p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
   }
-  throw new Error('There is no diary.csv in this ZIP. Attach your Letterboxd export.');
+  return found;
 }
 function csv(text){
   const rows=[[]]; let cell='', q=false;
@@ -34,10 +37,13 @@ function csv(text){
     else if(c!=='\r')cell+=c}
   rows.at(-1).push(cell);
   const [head,...body]=rows;
-  if(!head.includes('Name')||!head.includes('Watched Date'))throw new Error('This is not a Letterboxd diary file.');
+  if(!head.includes('Name'))throw new Error('This is not a Letterboxd file. Choose your export ZIP.');
   return body.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
 }
-const films=()=>st.all.filter(f=>f.d.startsWith(st.year+'-'));
+// Diary entries are used when the year has any. Many people only mark films as watched, so that list is the fallback.
+const inYear=(src,y)=>st.all.filter(f=>(f.src||'d')===src&&f.d.startsWith(y+'-'));
+const fromWatched=()=>!inYear('d',st.year).length&&inYear('w',st.year).length>0;
+const films=()=>inYear(fromWatched()?'w':'d',st.year).filter(f=>!f.x);
 const recolour=()=>{const t=Theme.make((st.name||'you').toLowerCase()+st.year);Theme.apply(t);$('grade').textContent=t.name;return t};
 $('colours').onclick=()=>Theme.panel(recolour());
 
@@ -52,20 +58,35 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.
 
 /* diary */
 function found(){
-  const n=films().length;
-  $('found').textContent=!st.all.length?'':n?`Found ${n} ${n===1?'watch':'watches'} in ${st.year}.`:`No watches logged in ${st.year}. Change the year on the first step.`;
+  const n=films().length, many=n===1?'':'s';
+  $('found').textContent=!st.all.length?'':!n?`Nothing from ${st.year} in this file. Change the year on the first step.`
+    :fromWatched()?`Your diary has no entries for ${st.year}, so these are the ${n} film${many} you marked as watched that year. You can remove any on the next step.`
+    :`Found ${n} ${n===1?'watch':'watches'} in ${st.year}.`;
   $('next1').disabled=!n;
+  if(n)prefetch();
 }
 async function read(file){
-  if(!file)return; $('found').textContent='Reading your file';
+  if(!file)return; $('found').textContent='Reading your file'; $('next1').disabled=true;
   try{
-    const text=/\.zip$/i.test(file.name)?await unzip(await file.arrayBuffer(),'diary.csv'):await file.text();
-    st.all=csv(text).map(r=>({t:r.Name,y:r.Year,d:r['Watched Date']||r.Date,r:+r.Rating||undefined,th:/theat|cinema/i.test(r.Tags)})).sort((a,b)=>a.d.localeCompare(b.d));
+    const buf=await file.arrayBuffer(), zip=new Uint8Array(buf,0,Math.min(2,buf.byteLength)).join()==='80,75';
+    let diary=[], watched=[], ratings=[];
+    if(zip){const got=await unzip(buf,['diary.csv','watched.csv','ratings.csv']);
+      if(!got['diary.csv']&&!got['watched.csv'])throw new Error('There is no diary or watched list in this ZIP. Choose your Letterboxd export.');
+      [diary,watched,ratings]=['diary.csv','watched.csv','ratings.csv'].map(k=>got[k]?csv(got[k]):[]);
+    }else{const rows=csv(new TextDecoder().decode(buf)); if(rows[0]&&'Watched Date' in rows[0])diary=rows;else watched=rows}
+    const rated=new Map([...ratings,...watched.filter(r=>r.Rating)].map(r=>[r.Name+'|'+r.Year,+r.Rating||undefined]));
+    const all=[...diary.map(r=>({t:r.Name,y:r.Year,d:r['Watched Date']||r.Date,r:+r.Rating||undefined,th:/theat|cinema/i.test(r.Tags),src:'d'})),
+      ...watched.map(r=>({t:r.Name,y:r.Year,d:r.Date,r:rated.get(r.Name+'|'+r.Year),th:false,src:'w'}))]
+      .filter(f=>f.t&&/^\d{4}-/.test(f.d)).sort((a,b)=>a.d.localeCompare(b.d));
+    if(!all.length)throw new Error('This export has no films in it yet. Mark some films on Letterboxd, then export again.');
+    st.all=all;
+    // nothing in the chosen year: move to the latest year that has films
+    if(!films().length){st.year=Math.max(...all.map(f=>+f.d.slice(0,4)));$('year').value=st.year;recolour()}
     $('filelabel').textContent=file.name; found(); show(1);
     if(!keep())$('found').textContent='This browser cannot save your list. Turn off private browsing.';
   }catch(e){$('found').textContent=e.message}
 }
-$('file').onchange=()=>read($('file').files[0]);
+$('file').onchange=()=>{const f=$('file').files[0];read(f).finally(()=>$('file').value='')};
 const drop=$('drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}; drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');read(e.dataTransfer.files[0])};
@@ -73,7 +94,9 @@ function drawFilms(){
   $('films').replaceChildren(...films().map(f=>{
     const tag=el('em'), b=el('button',{type:'button'},el('span',{},f.t,el('small',{textContent:[new Date(f.d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}),f.r&&f.r+' stars'].filter(Boolean).join(', ')})),tag);
     const paint=()=>{b.ariaPressed=String(!!f.th);tag.textContent=f.th?'In a theatre':'At home'};
-    b.onclick=()=>{f.th=!f.th;keep();paint()}; paint(); return el('li',{},b)}));
+    b.onclick=()=>{f.th=!f.th;keep();paint()}; paint();
+    const out=fromWatched()&&el('button',{type:'button',className:'out',ariaLabel:'Remove '+f.t,textContent:'✕',onclick:e=>{f.x=true;keep();e.target.parentNode.remove();found();if(!films().length)show(1)}});
+    return el('li',{},b,...(out?[out]:[]))}));
 }
 
 /* TV shows */
@@ -83,18 +106,22 @@ let hits=[];
 function drawResults(){$('results').replaceChildren(...hits.map(s=>{const has=mine.some(m=>m.id===s.id);
   return el('li',{},thumb(s),info(s),el('button',{type:'button',className:'btn quiet small',textContent:has?'Added':'Add',disabled:has,onclick:()=>{
     const show={...s,w:false}; mine.push(show); keepTV(); wide(show);
-    hits=[]; $('q').value=''; drawResults(); drawMine()}}))}))}
-// the wide artwork TVmaze calls a background
-async function wide(s){
-  try{const list=await(await fetch(`https://api.tvmaze.com/shows/${s.id}/images`)).json();
-    const bg=list.filter(i=>i.type==='background').sort((a,b)=>b.main-a.main)[0];
-    if(bg){s.bd=(bg.resolutions.medium||bg.resolutions.original).url;if(bg.resolutions.original)s.bd=bg.resolutions.original.url;keepTV()}}catch{}
+    hits=[]; $('q').value=''; $('tvmsg').textContent=s.t+' added. Rate it below.'; $('q').blur(); drawResults(); drawMine()}}))}))}
+const asked=new Map();
+function wide(s){
+  if(!asked.has(s.id))asked.set(s.id,(async()=>{
+    try{const list=await(await fetch(`https://api.tvmaze.com/shows/${s.id}/images`,{signal:AbortSignal.timeout?.(6000)})).json();
+      const bg=list.filter(i=>i.type==='background').sort((a,b)=>b.main-a.main)[0];
+      const url=bg&&(bg.resolutions.original||bg.resolutions.medium).url;
+      if(url){for(const m of mine)if(m.id===s.id)m.bd=url;s.bd=url;keepTV()}}catch{asked.delete(s.id)}
+  })());
+  return asked.get(s.id);
 }
 function stars(s){ // ten radio buttons, each one half of a star
   const box=el('fieldset',{className:'stars'},el('legend',{className:'sr',textContent:'Your rating for '+s.t})), note=el('small');
   const paint=()=>{box.querySelectorAll('input').forEach(i=>{i.checked=+i.value===s.r;i.parentNode.classList.toggle('on',+i.value<=(s.r||0))});note.textContent=s.r?s.r+' out of 5':'Tap a star to rate'};
   for(let v=.5;v<=5;v+=.5){const i=el('input',{type:'radio',name:'r'+s.id,value:v,ariaLabel:v+' stars'});
-    i.onclick=()=>{if(s.r===v)delete s.r;else s.r=v;keepTV();paint()};
+    i.onclick=()=>{s.r=v;keepTV();paint()};
     box.append(el('label',{className:v%1?'l':'r'},i,el('span',{ariaHidden:'true',textContent:'★'})))}
   paint(); return el('div',{},box,note);
 }
@@ -107,6 +134,7 @@ function status(s){
 function drawMine(){$('mine').replaceChildren(...mine.map(s=>el('li',{},thumb(s),el('div',{className:'ctl'},info(s),stars(s),status(s),
   el('button',{type:'button',className:'del',textContent:'Remove',onclick:()=>{mine=mine.filter(m=>m!==s);keepTV();drawMine()}})))))}
 let timer,ctl;
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('q').blur()}};
 $('q').oninput=()=>{clearTimeout(timer);ctl?.abort();const q=$('q').value.trim();
   if(q.length<2){hits=[];drawResults();$('tvmsg').textContent='';return}
   timer=setTimeout(async()=>{ctl=new AbortController();$('tvmsg').textContent='Searching';
@@ -118,9 +146,11 @@ $('q').oninput=()=>{clearTimeout(timer);ctl?.abort();const q=$('q').value.trim()
 /* TMDB, through api/tmdb.js so visitors never need a key */
 const shared=fetch('/api/tmdb').then(r=>r.ok?r.json():null).then(j=>!!j?.ready).catch(()=>false);
 async function tmdb(path,params={}){
-  const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}));
-  if(!r.ok)throw new Error('The film lookup did not answer. Wait a minute and try again.');
-  return r.json();
+  for(let tries=0;;tries++){
+    try{const r=await fetch('/api/tmdb?'+new URLSearchParams({path,...params}),{signal:AbortSignal.timeout?.(12000)});
+      if(r.ok)return await r.json(); throw r.status}
+    catch(e){if(tries)throw e; await new Promise(ok=>setTimeout(ok,1200))}
+  }
 }
 const IMG='https://image.tmdb.org/t/p/';
 // wide artwork: prefer one with the title lettered on it (a landscape poster), else the clean still
@@ -128,27 +158,43 @@ function landscape(m){
   const list=m.images?.backdrops||[], best=l=>l.sort((a,b)=>b.vote_average-a.vote_average)[0];
   // a title in the film's own language first, then English, then any other lettered one
   const pick=best(list.filter(i=>i.iso_639_1===m.original_language))||best(list.filter(i=>i.iso_639_1==='en'))||best(list.filter(i=>i.iso_639_1));
-  const path=pick?.file_path||m.backdrop_path; return path?IMG+'w1280'+path:undefined;
+  const path=pick?.file_path||m.backdrop_path; return path?IMG+'w780'+path:undefined;
 }
 async function details(f){
-  const hit=(await tmdb('/search/movie',{query:f.t,year:f.y})).results[0]||(await tmdb('/search/movie',{query:f.t})).results[0];
-  if(!hit)return {};
-  const m=await tmdb('/movie/'+hit.id), cast=m.credits?.cast||[];
+  const m=await tmdb('/lookup',{query:f.t,year:f.y});
+  if(m.none)return {};
+  const cast=m.credits?.cast||[];
   return {g:m.genres?.[0]?.name, run:m.runtime||undefined, hero:cast.find(c=>c.gender===2)?.name, heroine:cast.find(c=>c.gender===1)?.name,
     director:m.credits?.crew?.find(c=>c.job==='Director')?.name, studio:m.production_companies?.[0]?.name,
     lang:m.original_language?new Intl.DisplayNames(['en'],{type:'language'}).of(m.original_language):undefined,
     p:m.poster_path?IMG+'w342'+m.poster_path:undefined, bd:landscape(m)};
 }
+const known=load('wrapFilms',{}), pending=new Map(), waiting=[]; let busy=0, onProgress=()=>{};
+function pump(){
+  while(busy<8&&waiting.length){const {f,key,done}=waiting.shift();busy++;
+    details(f).then(d=>{known[key]=d;done(d)},()=>{pending.delete(key);done(null)}).finally(()=>{busy--;if(!busy&&!waiting.length)save('wrapFilms',known);onProgress();pump()})}
+}
+function lookup(f){
+  const key=f.t+'|'+f.y;
+  if(known[key])return Promise.resolve(known[key]);
+  if(!pending.has(key))pending.set(key,new Promise(done=>{waiting.push({f,key,done});pump()}));
+  return pending.get(key);
+}
+async function prefetch(){if(await shared)films().forEach(lookup)}
 $('go').onclick=async()=>{
   const list=films(), out=list.map(({y,...f})=>f);
   if(!list.length){show(1);return}
   $('go').disabled=true;
   try{
     if(await shared){
-      const got=new Map(), todo=[...new Map(list.map(f=>[f.t+f.y,f])).values()]; let done=0,next=0; $('meter').hidden=false;
-      await Promise.all(Array.from({length:4},async()=>{while(next<todo.length){const f=todo[next++];
-        got.set(f.t+f.y,await details(f)); done++; $('msg').textContent=`Finding artwork and cast: ${done} of ${todo.length}`; $('meter').firstChild.style.width=done/todo.length*100+'%'}}));
-      list.forEach((f,i)=>Object.assign(out[i],got.get(f.t+f.y)));
+      const todo=[...new Map(list.map(f=>[f.t+'|'+f.y,f])).values()]; $('meter').hidden=false;
+      onProgress=()=>{const n=todo.filter(f=>known[f.t+'|'+f.y]).length;$('msg').textContent=`Finding artwork and cast: ${n} of ${todo.length}`;$('meter').firstChild.style.width=n/todo.length*100+'%'};
+      onProgress();
+      const got=await Promise.all(todo.map(lookup));
+      // one film that will not load must not stop the rest
+      if(got.every(d=>!d))throw new Error('The film lookup did not answer. Check your connection and try again.');
+      const by=new Map(todo.map((f,i)=>[f.t+'|'+f.y,got[i]]));
+      list.forEach((f,i)=>{Object.assign(out[i],by.get(f.t+'|'+f.y));delete out[i].src;delete out[i].x});
     }
     await Promise.all(mine.filter(s=>!s.bd).map(wide));
     const series=mine.map(({t,r,p,bd,w})=>({t,r,p,bd,w:!!w}));

@@ -69,7 +69,7 @@ if(th.length){const list=ranked.filter(f=>f.th);
 
 /* 11 TV */
 if(series.length){const s=[...series].sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,3);
-  add('c2',[`<h2>And then there were the shows</h2>`,`<div class="stack">${s.map((x,i)=>`<div style="--n:${i};margin-top:1.6cqh" class="tv">${frame(x)}<p><b>${esc(x.t)}</b> ${x.r?starText(x.r):''}${x.w?' Still watching':''}</p></div>`).join('')}</div>`],{ms:8000})}
+  add('c2',[`<h2>And then there were the shows</h2>`,`<div class="stack">${s.map((x,i)=>`<div style="--n:${i};margin-top:1.6cqh" class="tv">${frame(x)}<p><b>${esc(x.t)}</b> ${x.r?starText(x.r):''}${x.w?' Still watching':''}</p></div>`).join('')}</div>`,series.length>3?`<p>Also: ${series.filter(x=>!s.includes(x)).map(x=>esc(x.t)).join(', ')}</p>`:''],{ms:8000})}
 
 /* 12 who you are */
 const rated=uniq.filter(f=>f.r), avg=rated.reduce((n,f)=>n+f.r,0)/(rated.length||1), langs=count('lang');
@@ -101,7 +101,7 @@ let run=0;
 async function drawCard(node){
   const id=++run, here=at, c=node.querySelector('canvas'), x=c.getContext('2d'), v=theme.now, fam=v['--display'], btn=node.querySelector('.actions [data-share]');
   const label=text=>btn.innerHTML=STORY+text; setReady(null);
-  const [art]=await Promise.all([image(one.bd),document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
+  const [art]=await Promise.all([image(one.bd&&one.bd.replace('/w780/','/w1280/')),document.fonts.load(`800 90px ${fam}`),document.fonts.load('500 40px Figtree')]);
   // no wide picture for this film: show its whole poster instead
   const wide=art, poster=art?null:await image(one.p);
   if(id!==run)return;
