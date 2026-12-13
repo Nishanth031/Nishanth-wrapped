@@ -25,7 +25,7 @@ const Theme=(()=>{
   const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
   const readable=h=>lum(h)>.18?'#0d0d10':'#ffffff'; // whichever text colour contrasts more
   function apply(t){
-    const v={...t.vars,...look()}, s=document.documentElement;
+    const v={...t.vars,...(t.look||look())}, s=document.documentElement;
     v['--ink']=readable(hex(v['--bg'])); for(const n of [1,2,3])v['--on'+n]=readable(hex(v['--c'+n])); v['--on']=v['--on1'];
     for(const k in v)s.style.setProperty(k,v[k]); s.dataset.motif=t.motif; s.dataset.ground=t.ground; t.now=v; return v;
   }

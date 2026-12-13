@@ -1,5 +1,10 @@
-(()=>{
-let D; try{D=JSON.parse(localStorage.getItem('wrapData'))}catch{}
+(async()=>{
+// opened from someone's link: show their wrap, and leave anything saved on this phone alone
+let D, theirs; const visiting=location.hash.startsWith('#w=');
+addEventListener('hashchange',()=>location.reload());
+if(visiting){try{({D,colours:theirs}=await Link.read(location.hash))}catch{}
+  if(!D?.films?.length){document.getElementById('stage').innerHTML='<section class="slide base"><h2>This link is incomplete</h2><p>Ask your friend to send it again.</p><a class="btn" href="/app/">Make your own</a></section>';return}}
+else try{D=JSON.parse(localStorage.getItem('wrapData'))}catch{}
 if(!D?.films?.length){location.replace('/app/');return}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const F=D.films, series=D.series||[], year=D.year, plural=(n,w,ws)=>n+' '+(n===1?w:ws||w+'s');
@@ -7,7 +12,7 @@ const count=k=>{const stars=n=>F.reduce((t,f)=>t+(f[k]===n?f.r||0:0),0);return O
 const byTitle=new Map(); for(const f of F){const x=byTitle.get(f.t)||{...f,n:0,r:0};x.n++;x.r=Math.max(x.r,f.r||0);x.th=x.th||f.th;x.d=f.d;byTitle.set(f.t,x)}
 const uniq=[...byTitle.values()], ranked=[...uniq].sort((a,b)=>b.r-a.r||b.n-a.n||(b.th?1:0)-(a.th?1:0)||b.d.localeCompare(a.d));
 const genres=count('g'), top=genres[0]?.[0];
-const theme=Theme.make([D.name.toLowerCase(),year,...uniq.map(f=>f.t).sort()].join('|'),top); Theme.apply(theme);
+const theme=Theme.make([D.name.toLowerCase(),year,...uniq.map(f=>f.t).sort()].join('|'),top); theme.look=theirs; Theme.apply(theme);
 // original icons: a broken ring with a plus for "add to story", a drop for colours
 const STORY='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-dasharray="11 3.9"/><path d="M12 8v8M8 12h8"/></svg>';
 const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6.5 8 6.5 11a6.5 6.5 0 1 1-13 0c0-3 2.500-6 6.500-11z"/></svg>';
@@ -21,8 +26,8 @@ const add=(tone,parts,o={})=>slides.push({tone,parts,ms:7000,...o});
 /* 1 intro */
 const art=ranked.slice(0,12), lane=i=>{const l=Array.from({length:4},(_,k)=>art[(k+i*4)%art.length]);return '<div class="lane">'+[...l,...l].map(f=>frame(f)).join('')+'</div>'};
 add('base',[`<div class="reelwall" aria-hidden="true"><div>${lane(0)}${lane(1)}${lane(2)}</div></div>`,
-  `<h1>${esc(D.name)}, your ${year} is ready</h1>`,`<p>Your colour grade is <b>${esc(theme.name)}</b>. No one else's year looks quite like this.</p>`,
-  `<button type="button" class="btn" data-next>Play my year</button>`],{ms:0});
+  visiting?`<h1>${esc(D.name)}'s ${year} in films</h1>`:`<h1>${esc(D.name)}, your ${year} is ready</h1>`,visiting?`<p>${esc(D.name)} sent you this. The next screens talk to ${esc(D.name)}.</p>`:`<p>Your colour grade is <b>${esc(theme.name)}</b>. No one else's year looks quite like this.</p>`,
+  `<button type="button" class="btn" data-next>${visiting?'Play it':'Play my year'}</button>`],{ms:0});
 
 /* 2 how much */
 const mins=F.reduce((n,f)=>n+(f.run||0),0);
@@ -85,7 +90,7 @@ add('c1',[`<p>If your year had a character, it was</p>`,`<h1>${esc(persona[0])}<
 
 /* 13 share card */
 add('base',[`<canvas class="card" width="1080" height="1920" role="img" aria-label="Summary of ${esc(D.name)}'s ${year}"></canvas>`,
-  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">Edit</a></div>`],{ms:0,enter:drawCard});
+  `<div class="actions"><button type="button" class="btn" data-share>${STORY}Add to story</button><button type="button" class="btn quiet" data-send>Send link</button><button type="button" class="btn quiet" data-go="0">Replay</button><a class="btn quiet" href="/app/">${visiting?'Make yours':'Edit'}</a></div>`],{ms:0,enter:drawCard});
 
 /* 14 credits, on their own screen */
 add('c3',[`<h2>Credits</h2>`,`<p>Made with a template by <a href="https://github.com/Nishanth031" target="_blank" rel="noopener">Nishanth</a> (<a href="https://instagram.com/nnishh.au" target="_blank" rel="noopener">@nnishh.au</a>).</p>`,
@@ -198,6 +203,16 @@ async function share(){
 }
 function later(n){setReady(null);const here=at;clearTimeout(later.t);later.t=setTimeout(async()=>{if(here!==at||n.querySelector('canvas'))return;try{const c=await drawSlide(n);if(here===at)prepare(c)}catch{}},900)}
 
+/* the link that carries this wrap, made ahead of time for the same reason as the picture */
+let link='';
+const makeLink=async()=>{let look=theirs;if(!visiting){try{look=JSON.parse(localStorage.getItem('wrapLook'))||{}}catch{look={}}}link=await Link.pack(D,look)};
+async function send(){
+  if(!link)await makeLink();
+  const copy=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copied. Paste it to your friend.')}catch{prompt('Copy this link',link)}};
+  if(!navigator.share)return copy();
+  try{await navigator.share({title:D.name+"'s "+year+' Wrapped',url:link})}catch(e){if(e.name!=='AbortError')copy()}
+}
+
 /* player: tap right or left, hold to pause, swipe, arrows and space */
 const stage=document.getElementById('stage'), segs=stage.querySelector('.segs');
 segs.innerHTML=slides.map(()=>'<i><b></b></i>').join('');
@@ -233,9 +248,11 @@ function guess(b){
   node.querySelector('.verdict').textContent=b.dataset.guess==='1'?'You know yourself well.':'Not quite. Here is the real one.';
   const here=at; setTimeout(()=>{if(at===here)go(here+1)},1800);
 }
-stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.guess!==undefined){guess(b);return}if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share();
-  else if(b.dataset.colours!==undefined){held=true;Theme.panel(theme,()=>{const n=node.querySelector('canvas')?slides[at].enter(node):later(node)}).addEventListener('close',()=>held=false)}};
+stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.guess!==undefined){guess(b);return}if(b.dataset.next!==undefined)go(1);else if(b.dataset.go!==undefined)go(+b.dataset.go);else if(b.dataset.share!==undefined)share();else if(b.dataset.send!==undefined)send();
+  else if(b.dataset.colours!==undefined){held=true;Theme.panel(theme,()=>{const n=node.querySelector('canvas')?slides[at].enter(node):later(node)}).addEventListener('close',()=>{held=false;makeLink()})}};
 addEventListener('keydown',e=>{if(e.target.closest('a,button')&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   if(e.key==='ArrowRight')go(at+1);else if(e.key==='ArrowLeft')go(at-1);else if(e.key===' '){e.preventDefault();held=!held}});
-go(0); requestAnimationFrame(tick);
+// a visitor's colour changes would overwrite their own, so they see the sender's colours only
+if(visiting)stage.querySelector('[data-colours]').remove();
+makeLink(); go(0); requestAnimationFrame(tick);
 })();

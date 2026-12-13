@@ -65,3 +65,5 @@ p{font-size:max(14px,4.3cqw)}
 .slide a{color:inherit}.tools button:disabled,.actions .btn:disabled{opacity:.4;cursor:default}
 /* three wide pictures must leave room for the heading on a phone */
 .pair:has(.frame:nth-child(3)) .frame{width:auto;height:17cqh;justify-self:center}
+/* short phones: a fourth button needs a little room from the card */
+@media (max-height:660px){.card{height:52cqh}.actions .btn{padding:10px 14px}}
