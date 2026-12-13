@@ -228,7 +228,14 @@ section.leaving{visibility:visible}
 .sum{box-shadow:0 30px 50px -20px #e30613aa}
 .in{transform:translate(-50%%,-50%%) perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--k,1));transition:transform .35s ease-out}
 .capture .ring,.capture .art b,.capture h1,.capture h2,.capture .lead,.capture .persona,.capture .grid .p,.capture .top .p,.capture .again .p,.capture .series img{animation:none!important}
-.capture .in{transition:none}'''%font
+.capture .in{transition:none}
+.who{display:grid;gap:12px;width:100%%}
+.who a{display:grid;gap:2px;padding:16px;border:1px solid #ffffff40;border-radius:16px;color:inherit;text-decoration:none}
+.who span{font-size:14px;opacity:.75}.who b{font-size:26px}
+.who a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.on .who a{animation:rise .8s cubic-bezier(.16,1,.3,1) .4s both}
+.capture .who a{animation:none!important}'''%font
+S+=sec('made','red','<p class="lead">Made by</p><h2 class="persona">Nishanth</h2><div class="who"><a href="https://github.com/Nishanth031" target="_blank" rel="noopener"><span>GitHub</span><b>Nishanth031</b></a><a href="https://instagram.com/nnishh.au" target="_blank" rel="noopener"><span>Instagram</span><b>@nnishh.au</b></a></div><p class="lead">The code is open source. Make your own.</p>')
 ART=lambda: '<div class="art" aria-hidden="true">'+''.join(f'<b style="--t:{t};--r:{r}deg;--x:{x};--d:{d}s"></b>' for t,r,x,d in [('-2%',-24,'-60%',0),('6%',-14,'60%',.08),('90%',-14,'-60%',.08),('97%',-24,'60%',0)])+'</div>'
 S=S.replace('<div class="in">',ART()+'<div class="in">')
 for i in ['heroes','heroines','heroines2','directors','studios','studios2','again','five','series','end','day','heart','months','genres','theatre']:
@@ -255,7 +262,7 @@ function tick(t){const dt=last===null?0:Math.min(100,t-last);last=t;
 const dur=['months','five','end','heroes','directors'].includes(S[cur].id)?10000:7000;
 if(!paused&&!held&&cr.hidden){el+=dt;if(el>=dur){if(cur<S.length-1)go(cur+1);else el=dur}}
 segs.children[cur].style.setProperty('--f',Math.min(1,el/dur));requestAnimationFrame(tick)}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,#credits'))return;down={x:e.clientX,y:e.clientY,t:e.timeStamp};held=true});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,#credits'))return;down={x:e.clientX,y:e.clientY,t:e.timeStamp};held=true});
 addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y,dt=e.timeStamp-down.t;down=null;held=false;
 if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));
 else if(dt<350&&Math.abs(dy)<20){const r=stage.getBoundingClientRect();go(cur+(e.clientX-r.left<r.width/3?-1:1))}});
